@@ -16,7 +16,6 @@ import { useWindowStore } from '@/stores/useWindowStore';
 import { AppId } from '@/types/os';
 import { DESKTOP_ITEMS } from '@/data/desktopItems';
 import { DesktopItem } from '@/components/desktop/DesktopItem';
-import { QuickStartHeroCard } from '@/components/desktop/QuickStartHeroCard';
 import { Trash2, Search, Sparkles, Moon, Sliders, RotateCcw, HelpCircle, LayoutGrid, Lock } from 'lucide-react';
 import { FinderApp } from '@/components/apps/FinderApp';
 import { NotesApp } from '@/components/apps/NotesApp';
@@ -121,27 +120,10 @@ export default function Home() {
   const isSleeping = useLockStore((state) => state.isSleeping);
   const isMobile = useIsMobile();
   const [mounted, setMounted] = React.useState(false);
-  const [heroDismissed, setHeroDismissed] = React.useState(false);
 
   useEffect(() => {
     setMounted(true);
-    try {
-      if (sessionStorage.getItem('korumtas_hero_dismissed') === 'true') {
-        setHeroDismissed(true);
-      }
-    } catch {
-      // ignore
-    }
   }, []);
-
-  const handleDismissHero = () => {
-    setHeroDismissed(true);
-    try {
-      sessionStorage.setItem('korumtas_hero_dismissed', 'true');
-    } catch {
-      // ignore
-    }
-  };
 
   // Make background OS surface non-interactive (keyboard/focus trapped) when locked or sleeping
   useEffect(() => {
@@ -472,11 +454,6 @@ export default function Home() {
           className="absolute inset-0 pt-10 pb-28 px-3 overflow-y-auto overflow-x-hidden no-scrollbar pointer-events-auto"
         >
           <div className="flex flex-col items-center gap-4 w-full max-w-sm mx-auto py-2">
-            <AnimatePresence>
-              {!heroDismissed && openWindowIds.length === 0 && (
-                <QuickStartHeroCard onDismiss={handleDismissHero} isMobile={true} />
-              )}
-            </AnimatePresence>
             {DESKTOP_ITEMS.map((item) => (
               <div key={`mobile-wrap-${item.id}`} className="w-full flex justify-center">
                 <DesktopItem
@@ -504,15 +481,6 @@ export default function Home() {
               onFocus={() => bringItemToFront(item.id)}
             />
           ))}
-
-          {/* First-5-Seconds Identity & Quick-Start Card (bottom-center above Dock) */}
-          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
-            <AnimatePresence>
-              {!heroDismissed && openWindowIds.length === 0 && (
-                <QuickStartHeroCard onDismiss={handleDismissHero} isMobile={false} />
-              )}
-            </AnimatePresence>
-          </div>
         </div>
       ) : null}
 
