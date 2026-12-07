@@ -1,7 +1,7 @@
-import React from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useAudioStore } from './useAudioStore';
+import { setTapeWarmthEnabled } from '@/lib/audioAnalyser';
 
 export type AuraIntensity = 'subtle' | 'vibrant' | 'max';
 export type AtmospherePreviewMode = 'auto' | 'dawn' | 'day' | 'sunset' | 'night' | 'rain' | 'snow';
@@ -59,7 +59,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       _hasHydrated: false,
       language: 'tr',
-      activeWallpaperId: 'gucduck-blue',
+      activeWallpaperId: 'korumtas-grid',
       isDarkMode: false,
       soundEnabled: true,
       bubblesEnabled: true,
@@ -131,7 +131,12 @@ export const useSettingsStore = create<SettingsState>()(
         });
       },
       setAuraIntensity: (val: AuraIntensity) => set({ auraIntensity: val }),
-      toggleTapeWarmth: () => set((state) => ({ tapeWarmth: !state.tapeWarmth })),
+      toggleTapeWarmth: () =>
+        set((state) => {
+          const next = !state.tapeWarmth;
+          setTapeWarmthEnabled(next);
+          return { tapeWarmth: next };
+        }),
     }),
     {
       name: 'korumtas-os-settings',
@@ -143,7 +148,11 @@ export const useSettingsStore = create<SettingsState>()(
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
         if (state) {
+          if (state.activeWallpaperId === 'gucduck-blue') {
+            state.setWallpaper('korumtas-grid');
+          }
           useAudioStore.getState().setVolume(state.volume / 100);
+          setTapeWarmthEnabled(state.tapeWarmth);
           if (typeof document !== 'undefined') {
             document.documentElement.classList.toggle('dark', state.isDarkMode);
             document.documentElement.lang = state.language;
@@ -153,15 +162,3 @@ export const useSettingsStore = create<SettingsState>()(
     }
   )
 );
-
-/**
- * Hydration-safe hook for client rendering.
- * Returns true once client hydration is complete.
- */
-export function useHasHydrated() {
-  const [hydrated, setHydrated] = React.useState(false);
-  React.useEffect(() => {
-    setHydrated(true);
-  }, []);
-  return hydrated;
-}

@@ -1,101 +1,98 @@
 import { NextRequest, NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
+import {
+  validateContactPayload,
+  readSmtpConfig,
+  buildContactMailtoHref,
+} from '@/lib/contactMail';
 
-interface ContactPayload {
-  name: string;
-  email: string;
-  message: string;
-}
-
-const TARGET_EMAIL = 'korumtashuseyin@gmail.com';
+export const runtime = 'nodejs';
 
 export async function POST(request: NextRequest) {
   try {
-    const body: ContactPayload = await request.json();
-    const { name, email, message } = body;
-
-    // Validation checks
-    if (!name || typeof name !== 'string' || name.trim().length < 2) {
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
       return NextResponse.json(
-        { success: false, error: 'Please provide a valid name (at least 2 characters).' },
-        { status: 400 }
-      );
-    }
-    if (name.trim().length > 100) {
-      return NextResponse.json(
-        { success: false, error: 'Name must not exceed 100 characters.' },
+        { success: false, error: 'Invalid request body.' },
         { status: 400 }
       );
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || typeof email !== 'string' || !emailRegex.test(email.trim())) {
+    const validated = validateContactPayload(body as Record<string, unknown>);
+    if (!validated.ok) {
       return NextResponse.json(
-        { success: false, error: 'Please provide a valid email address.' },
-        { status: 400 }
-      );
-    }
-    if (email.trim().length > 254) {
-      return NextResponse.json(
-        { success: false, error: 'Email must not exceed 254 characters.' },
+        { success: false, error: validated.error },
         { status: 400 }
       );
     }
 
-    if (!message || typeof message !== 'string' || message.trim().length < 3) {
-      return NextResponse.json(
-        { success: false, error: 'Please enter a message (at least 3 characters).' },
-        { status: 400 }
-      );
-    }
-    if (message.trim().length > 5000) {
-      return NextResponse.json(
-        { success: false, error: 'Message must not exceed 5,000 characters.' },
-        { status: 400 }
-      );
-    }
+    const { name, email, message, channel } = validated.data;
+    const smtp = readSmtpConfig();
+    const mailtoHref = buildContactMailtoHref({
+      name,
+      email,
+      message,
+      channel,
+      to: smtp?.to,
+    });
 
-    const sanitizedName = name.trim();
-    const sanitizedEmail = email.trim();
-    const sanitizedMessage = message.trim();
-
-    // 1. Live Email Dispatch via FormSubmit directly to korumtashuseyin@gmail.com
-    try {
-      const res = await fetch(`https://formsubmit.co/ajax/${TARGET_EMAIL}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
+    if (!smtp) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'SMTP_NOT_CONFIGURED',
+          error:
+            'Direct mail server is not configured yet. Please send via your email app below.',
+          mailtoHref,
         },
-        body: JSON.stringify({
-          name: sanitizedName,
-          email: sanitizedEmail,
-          message: sanitizedMessage,
-          _subject: `Hüseyin Korumtaş Portfolio: New message from ${sanitizedName}`,
-          _replyto: sanitizedEmail,
-          _template: 'table',
-        }),
-      });
-
-      if (!res.ok) {
-        console.warn(`[FormSubmit HTTP Warning]: status ${res.status}`);
-      }
-    } catch (deliverError) {
-      console.warn('[Contact Delivery Attempt]:', deliverError);
+        { status: 503 }
+      );
     }
 
-    console.log(
-      `[Contact API] Delivered to ${TARGET_EMAIL} from ${sanitizedName} <${sanitizedEmail}>: "${sanitizedMessage.slice(0, 50)}..."`
-    );
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.secure,
+      auth: {
+        user: smtp.user,
+        pass: smtp.pass,
+      },
+      connectionTimeout: 8000,
+      greetingTimeout: 8000,
+      socketTimeout: 10000,
+    });
+
+    const channelTitle =
+      channel === 'collaboration' ? 'Project & Collaboration' : 'Direct Portfolio Message';
+
+    try {
+      await transporter.sendMail({
+        from: `"Hüseyin Korumtaş Portfolio" <${smtp.from}>`,
+        to: smtp.to,
+        replyTo: `"${name.replace(/"/g, '')}" <${email}>`,
+        subject: `[korumtas.com] ${channelTitle} — ${name}`,
+        text: `Name: ${name}\nEmail: ${email}\nChannel: ${channelTitle}\n\n${message}`,
+      });
+    } catch {
+      return NextResponse.json(
+        {
+          success: false,
+          code: 'SMTP_SEND_FAILED',
+          error: 'Could not reach mail server right now. Use direct email below.',
+          mailtoHref,
+        },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json(
       {
         success: true,
-        message: 'Message delivered successfully! Hüseyin Korumtaş will respond shortly.',
+        message: 'Message delivered successfully.',
       },
       { status: 200 }
     );
-  } catch (error) {
-    console.error('[Contact API Error]:', error);
+  } catch {
     return NextResponse.json(
       { success: false, error: 'Internal server error processing contact submission.' },
       { status: 500 }

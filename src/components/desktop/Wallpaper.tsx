@@ -381,7 +381,7 @@ export const Wallpaper: React.FC = () => {
     animId = requestAnimationFrame(update);
     return () => {
       if (animId !== null) cancelAnimationFrame(animId);
-      resetVars(auraRef.current);
+      resetVars(el);
       if (canvas) {
         const ctx = canvas.getContext('2d');
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
@@ -430,7 +430,7 @@ export const Wallpaper: React.FC = () => {
           className="absolute inset-0 w-full h-full"
           style={{ backgroundColor: currentWallpaper.bgColor }}
         >
-          {/* Sky Blue Grid Pattern (Signature Gucduck) */}
+          {/* Studio Sky Grid Pattern */}
           {currentWallpaper.type === 'grid' && (
             <div
               className="absolute inset-0 w-full h-full"

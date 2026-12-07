@@ -16,6 +16,7 @@ import { useWindowStore } from '@/stores/useWindowStore';
 import { AppId } from '@/types/os';
 import { DESKTOP_ITEMS } from '@/data/desktopItems';
 import { DesktopItem } from '@/components/desktop/DesktopItem';
+import { QuickStartHeroCard } from '@/components/desktop/QuickStartHeroCard';
 import { Trash2, Search, Sparkles, Moon, Sliders, RotateCcw, HelpCircle, LayoutGrid, Lock } from 'lucide-react';
 import { FinderApp } from '@/components/apps/FinderApp';
 import { NotesApp } from '@/components/apps/NotesApp';
@@ -37,17 +38,24 @@ import { useSpotlightStore } from '@/stores/useSpotlightStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useMissionControlStore } from '@/stores/useMissionControlStore';
 import { useLockStore } from '@/stores/useLockStore';
+import { useTrashStore } from '@/stores/useTrashStore';
+import { playTrashSound } from '@/utils/soundEffects';
 import { WALLPAPERS } from '@/data/wallpapers';
 import { ContextMenuEntry } from '@/types/os';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { Z_INDEX } from '@/constants/zIndex';
 
-const WindowLoadingSkeleton = () => (
-  <div className="flex flex-col items-center justify-center h-full w-full p-8 text-slate-500 dark:text-neutral-400 bg-white/40 dark:bg-black/40 backdrop-blur-md">
-    <div className="w-8 h-8 rounded-full border-2 border-[#007AFF] border-t-transparent animate-spin mb-3 opacity-80" />
-    <span className="text-xs font-medium tracking-tight text-slate-600 dark:text-neutral-300">Uygulama Yükleniyor...</span>
-  </div>
-);
+const WindowLoadingSkeleton = () => {
+  const language = useSettingsStore((s) => s.language);
+  return (
+    <div className="flex flex-col items-center justify-center h-full w-full p-8 text-slate-500 dark:text-neutral-400 bg-white/40 dark:bg-black/40 backdrop-blur-md">
+      <div className="w-8 h-8 rounded-full border-2 border-[#007AFF] border-t-transparent animate-spin mb-3 opacity-80" />
+      <span className="text-xs font-medium tracking-tight text-slate-600 dark:text-neutral-300">
+        {language === 'tr' ? 'Uygulama Yükleniyor...' : 'Loading Application...'}
+      </span>
+    </div>
+  );
+};
 
 // Heavy Applications — Lazy Loaded On-Demand to optimize First Load JS bundle
 const SafariApp = dynamic(() => import('@/components/apps/SafariApp').then((m) => m.SafariApp), {
@@ -112,6 +120,28 @@ export default function Home() {
   const isLocked = useLockStore((state) => state.isLocked);
   const isSleeping = useLockStore((state) => state.isSleeping);
   const isMobile = useIsMobile();
+  const [mounted, setMounted] = React.useState(false);
+  const [heroDismissed, setHeroDismissed] = React.useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    try {
+      if (sessionStorage.getItem('korumtas_hero_dismissed') === 'true') {
+        setHeroDismissed(true);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleDismissHero = () => {
+    setHeroDismissed(true);
+    try {
+      sessionStorage.setItem('korumtas_hero_dismissed', 'true');
+    } catch {
+      // ignore
+    }
+  };
 
   // Make background OS surface non-interactive (keyboard/focus trapped) when locked or sleeping
   useEffect(() => {
@@ -159,6 +189,9 @@ export default function Home() {
   const pushNotification = useNotificationStore((state) => state.pushNotification);
   const toggleMissionControl = useMissionControlStore((state) => state.toggleMissionControl);
   const lock = useLockStore((state) => state.lock);
+  const trashItems = useTrashStore((state) => state.items);
+  const emptyTrash = useTrashStore((state) => state.emptyTrash);
+  const language = useSettingsStore((state) => state.language);
   const { t } = useTranslation();
 
   // First Visit Welcome Notification (once per session via sessionStorage)
@@ -336,12 +369,63 @@ export default function Home() {
         return <PowerPointApp />;
       case 'trash':
         return (
-          <div className="h-full p-6 flex flex-col items-center justify-center text-center text-xs bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100 font-sans">
-            <Trash2 className="w-12 h-12 text-slate-400 mb-3 opacity-60" />
-            <h2 className="text-sm font-semibold text-slate-800 dark:text-white mb-1">Trash is Empty</h2>
-            <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-sm">
-              All system files and portfolio assets are in pristine condition. No deleted files found.
-            </p>
+          <div className="h-full p-6 flex flex-col bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100 font-sans">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-black/5 dark:border-white/10">
+              <div className="flex items-center gap-2 text-xs font-semibold">
+                <Trash2 className="w-4 h-4 text-slate-500" />
+                <span>
+                  {language === 'tr'
+                    ? `Çöp Sepeti (${trashItems.length} öğe)`
+                    : `Trash (${trashItems.length} ${trashItems.length === 1 ? 'item' : 'items'})`}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={trashItems.length === 0}
+                onClick={() => {
+                  emptyTrash();
+                  playTrashSound();
+                  pushNotification({
+                    title: t('emptyTrashSuccessTitle'),
+                    message: t('emptyTrashSuccessMessage'),
+                    appId: 'trash',
+                  });
+                }}
+                className="px-3 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-800 hover:bg-rose-500 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors text-xs font-medium cursor-pointer"
+              >
+                {language === 'tr' ? 'Çöp Sepetini Boşalt' : 'Empty Trash'}
+              </button>
+            </div>
+            {trashItems.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center text-xs">
+                <Trash2 className="w-12 h-12 text-slate-400 mb-3 opacity-60" />
+                <h2 className="text-sm font-semibold text-slate-800 dark:text-white mb-1">
+                  {language === 'tr' ? 'Çöp Sepeti Boş' : 'Trash is Empty'}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-neutral-400 max-w-sm">
+                  {language === 'tr'
+                    ? 'Tüm sistem dosyaları ve portfolyo varlıkları temiz durumda. Silinmiş öğe bulunamadı.'
+                    : 'All system files and portfolio assets are in pristine condition. No deleted files found.'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2 text-xs">
+                {trashItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900 dark:text-white truncate">{item.name}</div>
+                      <div className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5 truncate">
+                        {item.content}
+                      </div>
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-400 shrink-0">{item.size}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       default:
@@ -381,42 +465,56 @@ export default function Home() {
       {/* Menubar (top-0 fixed) */}
       <Menubar activeAppName={activeAppName} />
 
-      {/* Draggable Desktop Canvas Playground (Pure CSS Responsive: Vertical stack on mobile, free-canvas on desktop) */}
-      {/* 1. Mobile Desktop Stack: block md:hidden. Zero-delay vertical stack, no horizontal overflow or swiping */}
-      <div
-        style={{ zIndex: Z_INDEX.DESKTOP_CANVAS }}
-        className="block md:hidden absolute inset-0 pt-10 pb-28 px-3 overflow-y-auto overflow-x-hidden no-scrollbar pointer-events-auto"
-      >
-        <div className="flex flex-col items-center gap-4 w-full max-w-sm mx-auto py-2">
-          {DESKTOP_ITEMS.map((item) => (
-            <div key={`mobile-wrap-${item.id}`} className="w-full flex justify-center">
-              <DesktopItem
-                key={`mobile-${item.id}`}
-                item={item}
-                isMobile={true}
-                zIndex={itemZIndices[item.id] || 1}
-                onFocus={() => bringItemToFront(item.id)}
-              />
-            </div>
-          ))}
+      {/* Single-Mounted Desktop Canvas Playground (Mobile vertical stack OR Desktop free-canvas) */}
+      {mounted && isMobile ? (
+        <div
+          style={{ zIndex: Z_INDEX.DESKTOP_CANVAS }}
+          className="absolute inset-0 pt-10 pb-28 px-3 overflow-y-auto overflow-x-hidden no-scrollbar pointer-events-auto"
+        >
+          <div className="flex flex-col items-center gap-4 w-full max-w-sm mx-auto py-2">
+            <AnimatePresence>
+              {!heroDismissed && openWindowIds.length === 0 && (
+                <QuickStartHeroCard onDismiss={handleDismissHero} isMobile={true} />
+              )}
+            </AnimatePresence>
+            {DESKTOP_ITEMS.map((item) => (
+              <div key={`mobile-wrap-${item.id}`} className="w-full flex justify-center">
+                <DesktopItem
+                  key={`mobile-${item.id}`}
+                  item={item}
+                  isMobile={true}
+                  zIndex={itemZIndices[item.id] || 1}
+                  onFocus={() => bringItemToFront(item.id)}
+                />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : mounted ? (
+        <div
+          style={{ zIndex: Z_INDEX.DESKTOP_CANVAS }}
+          className="absolute inset-0 pt-7 pb-20 pointer-events-none overflow-hidden"
+        >
+          {DESKTOP_ITEMS.map((item) => (
+            <DesktopItem
+              key={`desktop-${item.id}`}
+              item={item}
+              isMobile={false}
+              zIndex={itemZIndices[item.id] || 1}
+              onFocus={() => bringItemToFront(item.id)}
+            />
+          ))}
 
-      {/* 2. Desktop Canvas: hidden md:block. Draggable tactile playground for desktop screens */}
-      <div
-        style={{ zIndex: Z_INDEX.DESKTOP_CANVAS }}
-        className="hidden md:block absolute inset-0 pt-7 pb-20 pointer-events-none overflow-hidden"
-      >
-        {DESKTOP_ITEMS.map((item) => (
-          <DesktopItem
-            key={`desktop-${item.id}`}
-            item={item}
-            isMobile={false}
-            zIndex={itemZIndices[item.id] || 1}
-            onFocus={() => bringItemToFront(item.id)}
-          />
-        ))}
-      </div>
+          {/* First-5-Seconds Identity & Quick-Start Card (bottom-center above Dock) */}
+          <div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+            <AnimatePresence>
+              {!heroDismissed && openWindowIds.length === 0 && (
+                <QuickStartHeroCard onDismiss={handleDismissHero} isMobile={false} />
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      ) : null}
 
       {/* Desktop Canvas Root */}
       <div

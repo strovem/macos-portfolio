@@ -7,18 +7,22 @@ import {
   connectNodeToAnalyser,
   resetAudioBeatTracker,
 } from '@/lib/audioAnalyser';
+import { computeEffectiveStudioGain } from '@/lib/studioHelpers';
 
 interface AudioStoreState {
   currentTrack: MusicTrack | null;
   isPlaying: boolean;
+  isLooping: boolean;
+  mutedTracks: Record<string, boolean>;
+  soloTrackId: string | null;
   volume: number; // 0 to 1
   currentTime: number; // in seconds
   duration: number; // in seconds
-  isAmbientPlaying: boolean;
-  ambientVolume: number; // 0 to 1
-  toggleAmbient: () => void;
   playTrack: (track: MusicTrack) => void;
   togglePlay: () => void;
+  toggleLoop: () => void;
+  toggleTrackMute: (trackId: string) => void;
+  toggleTrackSolo: (trackId: string) => void;
   pause: () => void;
   seek: (seconds: number) => void;
   nextTrack: () => void;
@@ -35,36 +39,22 @@ let currentHtmlAudio: HTMLAudioElement | null = null;
 let proceduralTimer: NodeJS.Timeout | null = null;
 let audioRequestSeq = 0;
 
-// Ambient soundscape nodes
-let ambientOscillators: OscillatorNode[] = [];
-let ambientGainNode: GainNode | null = null;
-
-function startAmbientSound(_vol: number, _isMusicActive: boolean) {
-  stopAmbientSound();
-}
-
-function stopAmbientSound() {
-  ambientOscillators.forEach((osc) => {
-    try {
-      osc.stop();
-      osc.disconnect();
-    } catch {
-      // already stopped
+function applyLiveOutputGain(effectiveGain: number) {
+  const clamped = Math.max(0, Math.min(1, effectiveGain));
+  if (currentHtmlAudio) {
+    currentHtmlAudio.volume = clamped;
+  }
+  if (masterGainNode) {
+    const ctx = getSharedAudioContext();
+    if (ctx) {
+      masterGainNode.gain.setValueAtTime(clamped * 0.15, ctx.currentTime);
     }
-  });
-  ambientOscillators = [];
+  }
 }
 
-function updateAmbientDucking(isMusicActive: boolean) {
-  if (!ambientGainNode) return;
-  const ctx = getSharedAudioContext();
-  if (!ctx) return;
-  const { isAmbientPlaying, ambientVolume } = useAudioStore.getState();
-  if (!isAmbientPlaying) return;
-
-  const targetGain = isMusicActive ? 0.005 : ambientVolume * 0.08;
-  ambientGainNode.gain.cancelScheduledValues(ctx.currentTime);
-  ambientGainNode.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + 0.6);
+function getEffectiveGainForState(state: Pick<AudioStoreState, 'volume' | 'currentTrack' | 'mutedTracks' | 'soloTrackId'>) {
+  const activeId = state.currentTrack?.id || '';
+  return computeEffectiveStudioGain(state.volume, activeId, state.mutedTracks, state.soloTrackId);
 }
 
 function stopCurrentSynthOnly() {
@@ -97,7 +87,7 @@ function stopAllAudio() {
   }
 }
 
-function playProceduralTrack(track: MusicTrack, volume: number) {
+function playProceduralTrack(track: MusicTrack, effectiveGain: number) {
   if (typeof window === 'undefined') return;
 
   // Resume AudioContext synchronously inside user-gesture stack before routing MediaElementSource
@@ -111,9 +101,9 @@ function playProceduralTrack(track: MusicTrack, volume: number) {
       const audio = new Audio();
       // Set crossOrigin BEFORE src so browser/CDN CORS matches MediaElementSource requirements
       audio.crossOrigin = 'anonymous';
-      audio.preload = 'auto';
+      audio.preload = 'metadata';
       audio.src = encodeURI(track.src);
-      audio.volume = Math.max(0, Math.min(1, volume));
+      audio.volume = Math.max(0, Math.min(1, effectiveGain));
       currentHtmlAudio = audio;
       connectAudioElementToAnalyser(audio);
 
@@ -129,12 +119,20 @@ function playProceduralTrack(track: MusicTrack, volume: number) {
 
       audio.onended = () => {
         if (requestId !== audioRequestSeq) return;
-        useAudioStore.getState().nextTrack();
+        const store = useAudioStore.getState();
+        if (store.isLooping) {
+          audio.currentTime = 0;
+          store.setCurrentTime(0);
+          resetAudioBeatTracker(track.bpm);
+          audio.play().catch(() => {});
+        } else {
+          store.nextTrack();
+        }
       };
 
       audio.onerror = () => {
         if (requestId !== audioRequestSeq || !useAudioStore.getState().isPlaying) return;
-        fallbackSynth(track, volume);
+        fallbackSynth(track, effectiveGain);
       };
 
       audio.play().then(() => {
@@ -147,8 +145,7 @@ function playProceduralTrack(track: MusicTrack, volume: number) {
         }
       }).catch(() => {
         if (requestId !== audioRequestSeq || !useAudioStore.getState().isPlaying) return;
-        // Fallback to Web Audio synthesis if file not found or playback blocked
-        fallbackSynth(track, volume);
+        fallbackSynth(track, effectiveGain);
       });
       return;
     } catch {
@@ -156,10 +153,10 @@ function playProceduralTrack(track: MusicTrack, volume: number) {
     }
   }
 
-  fallbackSynth(track, volume);
+  fallbackSynth(track, effectiveGain);
 }
 
-function fallbackSynth(track: MusicTrack, volume: number) {
+function fallbackSynth(track: MusicTrack, effectiveGain: number) {
   try {
     const ctx = resumeSharedAudioContext();
     if (!ctx) return;
@@ -171,9 +168,8 @@ function fallbackSynth(track: MusicTrack, volume: number) {
       masterGainNode.connect(ctx.destination);
       connectNodeToAnalyser(masterGainNode);
     }
-    masterGainNode.gain.setValueAtTime(Math.max(0, Math.min(1, volume)) * 0.15, ctx.currentTime);
+    masterGainNode.gain.setValueAtTime(Math.max(0, Math.min(1, effectiveGain)) * 0.15, ctx.currentTime);
 
-    // Create lush multi-oscillator chord / arpeggio for ambient preview
     const freqs = track.synthFrequencies || [220, 261.63, 329.63, 392];
     freqs.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
@@ -181,10 +177,7 @@ function fallbackSynth(track: MusicTrack, volume: number) {
 
       osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
-
-      // Subtle vibrato/detune for organic warmth
       osc.detune.setValueAtTime((idx - 1) * 4, ctx.currentTime);
-
       gain.gain.setValueAtTime(0.08 / freqs.length, ctx.currentTime);
 
       osc.connect(gain);
@@ -194,15 +187,18 @@ function fallbackSynth(track: MusicTrack, volume: number) {
       currentOscillators.push(osc);
     });
 
-    // Simple timer to tick currentTime for procedural preview
     if (proceduralTimer) clearInterval(proceduralTimer);
     proceduralTimer = setInterval(() => {
-      const { currentTime, duration, isPlaying } = useAudioStore.getState();
-      if (!isPlaying) return;
-      if (currentTime >= duration) {
-        useAudioStore.getState().nextTrack();
+      const state = useAudioStore.getState();
+      if (!state.isPlaying) return;
+      if (state.currentTime >= state.duration) {
+        if (state.isLooping) {
+          state.setCurrentTime(0);
+        } else {
+          state.nextTrack();
+        }
       } else {
-        useAudioStore.getState().setCurrentTime(currentTime + 1);
+        state.setCurrentTime(state.currentTime + 1);
       }
     }, 1000);
   } catch {
@@ -213,38 +209,34 @@ function fallbackSynth(track: MusicTrack, volume: number) {
 export const useAudioStore = create<AudioStoreState>((set, get) => ({
   currentTrack: ORIGINAL_TRACKS[0],
   isPlaying: false,
+  isLooping: false,
+  mutedTracks: {},
+  soloTrackId: null,
   volume: 0.75,
   currentTime: 0,
   duration: ORIGINAL_TRACKS[0]?.durationSeconds || 180,
-  isAmbientPlaying: false,
-  ambientVolume: 0.8,
-
-  toggleAmbient: () => {
-    const { isAmbientPlaying, ambientVolume, isPlaying } = get();
-    if (isAmbientPlaying) {
-      stopAmbientSound();
-      set({ isAmbientPlaying: false });
-    } else {
-      set({ isAmbientPlaying: true });
-      startAmbientSound(ambientVolume, isPlaying);
-    }
-  },
 
   playTrack: (track: MusicTrack) => {
-    const { volume } = get();
+    const state = get();
     resetAudioBeatTracker(track.bpm);
+    const effectiveGain = computeEffectiveStudioGain(
+      state.volume,
+      track.id,
+      state.mutedTracks,
+      state.soloTrackId
+    );
     set({
       currentTrack: track,
       isPlaying: true,
       currentTime: 0,
       duration: track.durationSeconds || 180,
     });
-    updateAmbientDucking(true);
-    playProceduralTrack(track, volume);
+    playProceduralTrack(track, effectiveGain);
   },
 
   togglePlay: () => {
-    const { isPlaying, currentTrack, volume } = get();
+    const state = get();
+    const { isPlaying, currentTrack } = state;
     if (isPlaying) {
       audioRequestSeq += 1;
       if (currentHtmlAudio) {
@@ -252,12 +244,18 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
       }
       stopCurrentSynthOnly();
       set({ isPlaying: false });
-      updateAmbientDucking(false);
     } else {
-      updateAmbientDucking(true);
+      const trackToPlay = currentTrack || ORIGINAL_TRACKS[0];
+      const effectiveGain = computeEffectiveStudioGain(
+        state.volume,
+        trackToPlay.id,
+        state.mutedTracks,
+        state.soloTrackId
+      );
       if (currentHtmlAudio && currentTrack) {
         const requestId = ++audioRequestSeq;
         resumeSharedAudioContext();
+        applyLiveOutputGain(effectiveGain);
         set({ isPlaying: true });
         currentHtmlAudio.play().then(() => {
           if (requestId !== audioRequestSeq || !useAudioStore.getState().isPlaying) {
@@ -265,14 +263,41 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
           }
         }).catch(() => {
           if (requestId !== audioRequestSeq || !useAudioStore.getState().isPlaying) return;
-          playProceduralTrack(currentTrack, volume);
+          playProceduralTrack(trackToPlay, effectiveGain);
         });
       } else {
-        const trackToPlay = currentTrack || ORIGINAL_TRACKS[0];
         set({ currentTrack: trackToPlay, isPlaying: true });
-        playProceduralTrack(trackToPlay, volume);
+        playProceduralTrack(trackToPlay, effectiveGain);
       }
     }
+  },
+
+  toggleLoop: () => {
+    set((state) => ({ isLooping: !state.isLooping }));
+  },
+
+  toggleTrackMute: (trackId: string) => {
+    set((state) => {
+      const nextMuted = { ...state.mutedTracks, [trackId]: !state.mutedTracks[trackId] };
+      const effectiveGain = getEffectiveGainForState({
+        ...state,
+        mutedTracks: nextMuted,
+      });
+      applyLiveOutputGain(effectiveGain);
+      return { mutedTracks: nextMuted };
+    });
+  },
+
+  toggleTrackSolo: (trackId: string) => {
+    set((state) => {
+      const nextSolo = state.soloTrackId === trackId ? null : trackId;
+      const effectiveGain = getEffectiveGainForState({
+        ...state,
+        soloTrackId: nextSolo,
+      });
+      applyLiveOutputGain(effectiveGain);
+      return { soloTrackId: nextSolo };
+    });
   },
 
   pause: () => {
@@ -282,7 +307,6 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
     }
     stopCurrentSynthOnly();
     set({ isPlaying: false });
-    updateAmbientDucking(false);
   },
 
   seek: (seconds: number) => {
@@ -311,16 +335,10 @@ export const useAudioStore = create<AudioStoreState>((set, get) => ({
 
   setVolume: (val: number) => {
     const clamped = Math.max(0, Math.min(1, val));
+    const state = get();
     set({ volume: clamped });
-    if (currentHtmlAudio) {
-      currentHtmlAudio.volume = clamped;
-    }
-    if (masterGainNode) {
-      const ctx = getSharedAudioContext();
-      if (ctx) {
-        masterGainNode.gain.setValueAtTime(clamped * 0.15, ctx.currentTime);
-      }
-    }
+    const effectiveGain = getEffectiveGainForState({ ...state, volume: clamped });
+    applyLiveOutputGain(effectiveGain);
   },
 
   setCurrentTime: (val: number) => {

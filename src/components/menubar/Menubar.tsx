@@ -30,6 +30,8 @@ import { useMissionControlStore } from '@/stores/useMissionControlStore';
 import { useLockStore } from '@/stores/useLockStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useOverlayStore } from '@/stores/useOverlayStore';
+import { useTrashStore } from '@/stores/useTrashStore';
+import { playTrashSound } from '@/utils/soundEffects';
 import { WALLPAPERS } from '@/data/wallpapers';
 import { AppId } from '@/types/os';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -344,6 +346,8 @@ export const Menubar: React.FC<MenubarProps> = ({ activeAppName = 'Finder' }) =>
             label: t('emptyTrash'),
             shortcut: '⇧⌘⌫',
             action: () => {
+              useTrashStore.getState().emptyTrash();
+              playTrashSound();
               useNotificationStore.getState().pushNotification({
                 title: t('emptyTrashSuccessTitle'),
                 message: t('emptyTrashSuccessMessage'),

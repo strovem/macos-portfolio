@@ -363,7 +363,7 @@ export const ControlCenter: React.FC<ControlCenterProps> = ({ isOpen, onClose })
                     )}
                     {wallpaper.type === 'grid' && (
                       <div
-                        className="absolute inset-0 bg-gucduck-grid"
+                        className="absolute inset-0 bg-studio-grid"
                         style={{ backgroundSize: '12px 12px' }}
                       />
                     )}

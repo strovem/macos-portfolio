@@ -1,35 +1,61 @@
 import type { Metadata, Viewport } from "next";
+import { getSiteUrl, SOCIAL_LINKS } from "@/lib/siteConfig";
 import "./globals.css";
 
+const siteUrl = getSiteUrl();
+
 export const metadata: Metadata = {
-  title: "Hüseyin Korumtaş — Lead Creative Producer & Audio Director",
+  metadataBase: new URL(siteUrl),
+  title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu",
   description:
-    "Ideas into experiences. Interactive macOS portfolio showcasing creative production, sound design, original music compositions, and digital experiences by Hüseyin Korumtaş.",
+    "Ideas into experiences. Reklam jingle’ları (Casper Excalibur), 17 özgün elektronik müzik çalışması ve etkileşimli macOS Web OS portfolyosu — Hüseyin Korumtaş Studio.",
   keywords: [
     "Hüseyin Korumtaş",
+    "korumtas.com",
+    "Reklamcılık",
+    "Yazılım",
+    "Müzik Prodüksiyonu",
+    "Ses Tasarımı",
+    "Casper Excalibur Jingle",
     "Creative Producer",
-    "Audio Director",
     "Music Producer",
-    "Sound Design",
-    "macOS Portfolio",
-    "Interactive Media",
+    "Interactive Web OS",
   ],
-  authors: [{ name: "Hüseyin Korumtaş", url: "https://www.linkedin.com/in/h%C3%BCseyin-korumta%C5%9F-05379128a/" }],
+  authors: [{ name: "Hüseyin Korumtaş", url: SOCIAL_LINKS.linkedin }],
   creator: "Hüseyin Korumtaş",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
-    locale: "en_US",
-    title: "Hüseyin Korumtaş — Lead Creative Producer & Audio Director",
-    description: "Ideas into experiences. Interactive macOS portfolio showcasing creative direction, sound design, and original music.",
-    siteName: "Hüseyin Korumtaş Portfolio",
+    url: siteUrl,
+    locale: "tr_TR",
+    alternateLocale: ["en_US"],
+    title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik Prodüksiyonu",
+    description:
+      "Marka jingle’ları, 17 özgün parça ve etkileşimli macOS Web OS deneyimi — Hüseyin Korumtaş Studio.",
+    siteName: "Hüseyin Korumtaş Studio",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu (korumtas.com)",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hüseyin Korumtaş — Lead Creative Producer & Audio Director",
-    description: "Ideas into experiences. Interactive macOS portfolio.",
+    title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik Prodüksiyonu",
+    description:
+      "Ideas into experiences. Etkileşimli macOS Web OS portfolyosu ve 17 özgün müzik prodüksiyonu.",
+    images: ["/og-image.png"],
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/macos/app_finder.png", type: "image/png" },
+    ],
     apple: "/icons/macos/app_finder.png",
   },
   manifest: "/manifest.json",
@@ -46,8 +72,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F5F7FA" },
@@ -61,7 +85,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="tr" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

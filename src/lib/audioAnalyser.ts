@@ -10,6 +10,9 @@ import { computeBandEnergy, createBeatDetector } from './audioBeatDetector';
 
 let sharedAudioCtx: AudioContext | null = null;
 let sharedAnalyser: AnalyserNode | null = null;
+let tapeLowShelf: BiquadFilterNode | null = null;
+let tapeHighRoll: BiquadFilterNode | null = null;
+let tapeWarmthEnabled = false;
 let freqDataBuffer: Uint8Array<ArrayBuffer> | null = null;
 let timeDataBuffer: Uint8Array<ArrayBuffer> | null = null;
 
@@ -60,7 +63,7 @@ export function getSharedAnalyser(): AnalyserNode | null {
   const ctx = getSharedAudioContext();
   if (!ctx) return null;
 
-  if (!sharedAnalyser) {
+  if (!sharedAnalyser || sharedAnalyser.context !== ctx) {
     sharedAnalyser = ctx.createAnalyser();
     sharedAnalyser.fftSize = 2048; // 1024 bins (~21-24Hz resolution) for tight kick & sub-bass isolation
     sharedAnalyser.smoothingTimeConstant = 0.30; // Balanced smoothing removes jitter while keeping kick snap
@@ -71,6 +74,51 @@ export function getSharedAnalyser(): AnalyserNode | null {
   }
 
   return sharedAnalyser;
+}
+
+function getTapeWarmthChain(): { input: BiquadFilterNode; output: BiquadFilterNode } | null {
+  const ctx = getSharedAudioContext();
+  if (!ctx) return null;
+
+  if (!tapeLowShelf || tapeLowShelf.context !== ctx || !tapeHighRoll || tapeHighRoll.context !== ctx) {
+    tapeLowShelf = ctx.createBiquadFilter();
+    tapeLowShelf.type = 'lowshelf';
+    tapeLowShelf.frequency.setValueAtTime(140, ctx.currentTime);
+
+    tapeHighRoll = ctx.createBiquadFilter();
+    tapeHighRoll.type = 'lowpass';
+    tapeHighRoll.Q.setValueAtTime(0.6, ctx.currentTime);
+
+    tapeLowShelf.connect(tapeHighRoll);
+    applyTapeWarmthParams(ctx);
+  }
+
+  return { input: tapeLowShelf, output: tapeHighRoll };
+}
+
+function applyTapeWarmthParams(ctx: AudioContext) {
+  if (!tapeLowShelf || !tapeHighRoll) return;
+  const now = ctx.currentTime;
+  const maxFreq = Math.min(22000, Math.floor((ctx.sampleRate || 48000) * 0.48));
+  if (tapeWarmthEnabled) {
+    // Subtle vintage tape warmth: gentle low-end bloom + smooth analog high-frequency rolloff
+    tapeLowShelf.gain.setTargetAtTime(3.2, now, 0.04);
+    tapeHighRoll.frequency.setTargetAtTime(10500, now, 0.04);
+  } else {
+    tapeLowShelf.gain.setTargetAtTime(0, now, 0.04);
+    tapeHighRoll.frequency.setTargetAtTime(maxFreq, now, 0.04);
+  }
+}
+
+/**
+ * Live toggle for the Web Audio Analog Tape Warmth DSP chain.
+ */
+export function setTapeWarmthEnabled(enabled: boolean) {
+  tapeWarmthEnabled = enabled;
+  const ctx = sharedAudioCtx;
+  if (ctx && ctx.state !== 'closed') {
+    applyTapeWarmthParams(ctx);
+  }
 }
 
 /**
@@ -97,9 +145,15 @@ export function connectAudioElementToAnalyser(audio: HTMLAudioElement) {
 
   try {
     const source = ctx.createMediaElementSource(audio);
-    source.connect(analyser);
-    // Connect to destination so audio remains audible
-    source.connect(ctx.destination);
+    const tapeChain = getTapeWarmthChain();
+    if (tapeChain) {
+      source.connect(tapeChain.input);
+      tapeChain.output.connect(analyser);
+      tapeChain.output.connect(ctx.destination);
+    } else {
+      source.connect(analyser);
+      source.connect(ctx.destination);
+    }
     connectedMediaElements.set(audio, source);
   } catch (err) {
     // If browser blocks due to tainted CORS or already connected, fallback handles it

@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { DesktopCardItem } from '@/types/os';
 import { Sparkles, Calendar as CalendarIcon, User, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { getWesternZodiacSymbol } from '@/lib/studioHelpers';
 
 interface CatYearWidgetProps {
   item: DesktopCardItem;
@@ -489,7 +490,7 @@ export function CatYearWidget({ item }: CatYearWidgetProps) {
                   >
                     {isSelected && (
                       <span className="text-[7px] leading-none text-yellow-300 -mt-0.5">
-                        {isRealToday ? '★' : '♐'}
+                        {isRealToday ? '★' : getWesternZodiacSymbol(currentMonth, cell.day)}
                       </span>
                     )}
                     {!isSelected && isRealToday && (

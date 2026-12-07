@@ -10,8 +10,8 @@ export interface WallpaperOption {
 
 export const WALLPAPERS: WallpaperOption[] = [
   {
-    id: 'gucduck-blue',
-    name: 'Sky Blue Grid (Default)',
+    id: 'korumtas-grid',
+    name: 'Studio Sky Grid (Default)',
     type: 'grid',
     bgColor: '#9BBED5',
     gridColor: 'rgba(255, 255, 255, 0.4)',

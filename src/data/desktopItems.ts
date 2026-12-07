@@ -1,4 +1,7 @@
 import { DesktopCardItem } from '@/types/os';
+import { ORIGINAL_TRACKS } from '@/data/music';
+
+const TRACK_COUNT = ORIGINAL_TRACKS.length;
 
 export const DESKTOP_ITEMS: DesktopCardItem[] = [
   {
@@ -7,16 +10,16 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     title: 'README.md',
     subtitle: 'Hüseyin Korumtaş 👋',
     content:
-      'Creative Producer — Ideas into experiences. Crafting multidisciplinary productions, spatial interactions, original audio, and memorable creative projects.',
+      'Reklamcılık, yazılım ve müzik prodüksiyonu kesişiminde marka jingle’ları, etkileşimli web deneyimleri ve özgün ses dünyaları üretiyorum.',
     targetAppId: 'notes',
     defaultPosition: { x: 50, y: 70 },
     rotation: -1.5,
     metadata: {
       author: 'Hüseyin Korumtaş',
       lines: [
-        '💡 Ideas into experiences',
-        '🎬 Creative Production & Direction',
-        '🎵 Sound, Tactile Media & Web Spaces',
+        '📣 Reklamcılık & Yaratıcı Yapım',
+        '💻 Yazılım & Etkileşimli Web',
+        '🎵 Müzik Prodüksiyonu & Ses Tasarımı',
       ],
     },
   },
@@ -30,14 +33,14 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     rotation: 1.5,
     metadata: {
       sender: 'Hüseyin Korumtaş',
-      handle: 'Creative Producer & Audio Lead',
+      handle: 'Reklam · Yazılım · Prodüksiyon',
       bubbles: [
         {
-          text: 'Hey there! Welcome to my creative space. 👋\nFeel free to send a direct message for music production, commercial jingles, or new creative projects.',
+          text: 'Merhaba! Yaratıcı çalışma alanıma hoş geldin. 👋\nReklam müziği, jingle, yazılım veya ses prodüksiyonu için doğrudan yazabilirsin.',
           isSender: false,
         },
         {
-          text: 'All messages are instantly delivered directly to my inbox at korumtashuseyin@gmail.com!',
+          text: 'Mesajlar doğrudan korumtashuseyin@gmail.com adresime iletilir veya tek tıkla e-posta taslağı açar.',
           isSender: false,
         },
       ],
@@ -47,13 +50,13 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     id: 'my-musics-folder',
     type: 'folder',
     title: 'My Music',
-    subtitle: '7 items',
+    subtitle: `${TRACK_COUNT} items`,
     targetAppId: 'finder',
     defaultPosition: { x: 660, y: 65 },
     rotation: 0,
     metadata: {
       tag: 'FOLDER',
-      itemCount: 7,
+      itemCount: TRACK_COUNT,
       section: 'music',
     },
   },

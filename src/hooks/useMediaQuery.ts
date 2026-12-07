@@ -36,7 +36,7 @@ export function useMediaQuery(query: string): boolean {
  * Detects mobile viewports (< 768px).
  * Hydration-safe: returns false on server, updates on client mount.
  */
-export function useIsMobile(breakpoint = 768): boolean {
+export function useIsMobile(breakpoint = 767): boolean {
   return useMediaQuery(`(max-width: ${breakpoint}px)`);
 }
 

@@ -7,6 +7,7 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { AppId } from '@/types/os';
 import { APPS } from '@/data/apps';
 import { PRESENTATIONS } from '@/data/presentations';
+import { buildPortfolioDeepLink } from '@/lib/siteConfig';
 
 const VALID_APP_IDS: AppId[] = [
   'finder',
@@ -79,19 +80,13 @@ export function useUrlDeepLink() {
  */
 export async function copyPortfolioDeepLink(
   appId: AppId,
-  _section?: FinderSection,
+  section?: FinderSection,
   deckSlug?: string
 ) {
   if (typeof window === 'undefined') return;
 
   const language = useSettingsStore.getState().language;
-  const baseUrl = window.location.origin + window.location.pathname;
-  const cleanUrl =
-    appId === 'powerpoint'
-      ? deckSlug
-        ? `${baseUrl}?app=powerpoint&deck=${encodeURIComponent(deckSlug)}`
-        : `${baseUrl}?app=powerpoint`
-      : baseUrl;
+  const cleanUrl = buildPortfolioDeepLink(window.location.origin, appId, section, deckSlug);
 
   const appMeta = APPS.find((a) => a.id === appId);
   const appName = appMeta ? appMeta.title : appId;

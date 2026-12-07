@@ -26,9 +26,11 @@ import { ORIGINAL_TRACKS, MusicTrack } from '@/data/music';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useWindowStore } from '@/stores/useWindowStore';
 import { useDragStore } from '@/stores/useDragStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 import { copyPortfolioDeepLink } from '@/hooks/useUrlDeepLink';
 import { StudioBeatPad } from './StudioBeatPad';
 import { getFrequencyBars, getAudioMetrics } from '@/lib/audioAnalyser';
+import { formatBarsBeats } from '@/lib/studioHelpers';
 
 function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volume: number }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -39,18 +41,14 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let animId: number;
+    let animId: number | null = null;
 
-    const render = () => {
-      if (document.hidden) {
-        animId = requestAnimationFrame(render);
-        return;
-      }
-
+    const drawFrame = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
       const width = rect.width;
       const height = rect.height;
+      if (width <= 0 || height <= 0) return;
 
       if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
         canvas.width = Math.floor(width * dpr);
@@ -76,15 +74,12 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
       const gap = 2;
       const barWidth = Math.max(2, (width - (barCount - 1) * gap) / barCount);
 
-      // Gradient for bars
       const grad = ctx.createLinearGradient(0, height, 0, 0);
-      grad.addColorStop(0, '#10b981'); // emerald
-      grad.addColorStop(0.5, '#06b6d4'); // cyan
-      grad.addColorStop(1, '#8b5cf6'); // violet
-
+      grad.addColorStop(0, '#10b981');
+      grad.addColorStop(0.5, '#06b6d4');
+      grad.addColorStop(1, '#8b5cf6');
       ctx.fillStyle = grad;
 
-      // Peak line points
       const peakPoints: { x: number; y: number }[] = [];
 
       for (let i = 0; i < barCount; i++) {
@@ -94,7 +89,6 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
         const x = i * (barWidth + gap);
         const y = height - barHeight;
 
-        // Draw rounded top bar
         const r = Math.min(2, barWidth / 2);
         ctx.beginPath();
         ctx.moveTo(x, height);
@@ -109,7 +103,6 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
         peakPoints.push({ x: x + barWidth / 2, y });
       }
 
-      // Draw luminous peak spline curve across tops
       if (peakPoints.length > 1 && isPlaying) {
         ctx.save();
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
@@ -128,12 +121,25 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
       }
 
       ctx.restore();
+    };
 
+    // Draw one resting frame and stop rAF loop when paused to save CPU/battery
+    if (!isPlaying) {
+      drawFrame();
+      return;
+    }
+
+    const render = () => {
+      if (!document.hidden) {
+        drawFrame();
+      }
       animId = requestAnimationFrame(render);
     };
 
     animId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      if (animId !== null) cancelAnimationFrame(animId);
+    };
   }, [isPlaying, volume]);
 
   return (
@@ -146,11 +152,17 @@ function StudioSpectrumCanvas({ isPlaying, volume }: { isPlaying: boolean; volum
 export function StudioApp() {
   const currentTrack = useAudioStore((s) => s.currentTrack);
   const isPlaying = useAudioStore((s) => s.isPlaying);
+  const isLooping = useAudioStore((s) => s.isLooping);
+  const mutedTracks = useAudioStore((s) => s.mutedTracks);
+  const soloTrackId = useAudioStore((s) => s.soloTrackId);
   const volume = useAudioStore((s) => s.volume);
   const currentTime = useAudioStore((s) => s.currentTime);
   const duration = useAudioStore((s) => s.duration);
   const playTrack = useAudioStore((s) => s.playTrack);
   const togglePlay = useAudioStore((s) => s.togglePlay);
+  const toggleLoop = useAudioStore((s) => s.toggleLoop);
+  const toggleTrackMute = useAudioStore((s) => s.toggleTrackMute);
+  const toggleTrackSolo = useAudioStore((s) => s.toggleTrackSolo);
   const pause = useAudioStore((s) => s.pause);
   const seek = useAudioStore((s) => s.seek);
   const nextTrack = useAudioStore((s) => s.nextTrack);
@@ -158,12 +170,11 @@ export function StudioApp() {
   const setVolume = useAudioStore((s) => s.setVolume);
 
   const openFinderToSection = useWindowStore((state) => state.openFinderToSection);
+  const language = useSettingsStore((state) => state.language);
+  const isTr = language === 'tr';
 
   const [activeTab, setActiveTab] = useState<'arrangement' | 'beatpad'>('arrangement');
   const [mobileTab, setMobileTab] = useState<'tracks' | 'waveform'>('tracks');
-  const [isLooping, setIsLooping] = useState<boolean>(true);
-  const [mutedTracks, setMutedTracks] = useState<Record<string, boolean>>({});
-  const [soloTrackId, setSoloTrackId] = useState<string | null>(null);
 
   // Animated Audio Level Meter Refs (Zero React re-renders during playback)
   const leftMeterRef = useRef<HTMLDivElement | null>(null);
@@ -219,14 +230,11 @@ export function StudioApp() {
     return `${String(mins).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`;
   };
 
-  // Logic Pro style bars and beats readout
-  const barsBeats = useMemo(() => {
-    const totalBars = Math.floor(currentTime / 2) + 1;
-    const currentBar = String(totalBars).padStart(3, '0');
-    const beat = (Math.floor(currentTime * 2) % 4) + 1;
-    const ticks = Math.floor((currentTime * 100) % 240);
-    return `${currentBar} . ${beat} . 1 . ${String(ticks).padStart(3, '0')}`;
-  }, [currentTime]);
+  // Logic Pro style bars and beats readout synchronized to real track BPM
+  const barsBeats = useMemo(
+    () => formatBarsBeats(currentTime, activeTrack.bpm),
+    [currentTime, activeTrack.bpm]
+  );
 
   const handleWaveformClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -247,12 +255,12 @@ export function StudioApp() {
 
   const toggleMute = (trackId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setMutedTracks((prev) => ({ ...prev, [trackId]: !prev[trackId] }));
+    toggleTrackMute(trackId);
   };
 
   const toggleSolo = (trackId: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    setSoloTrackId((prev) => (prev === trackId ? null : trackId));
+    toggleTrackSolo(trackId);
   };
 
   const isDragging = useDragStore((state) => state.isDragging);
@@ -283,7 +291,7 @@ export function StudioApp() {
                 {hoverTarget === 'studio' ? 'Parçayı Çalmak İçin Bırak' : 'Studio\'ya Sürükle'}
               </h3>
               <p className="text-xs text-indigo-200 mt-1">
-                "{dragItem.title}" parçasını doğrudan Studio DAW'a yükleyip dinle
+                &ldquo;{dragItem.title}&rdquo; parçasını doğrudan Studio DAW&apos;a yükleyip dinle
               </p>
             </div>
           </div>
@@ -354,8 +362,16 @@ export function StudioApp() {
 
             <button
               type="button"
-              onClick={() => setIsLooping(!isLooping)}
-              title={isLooping ? 'Loop Mode: ON' : 'Loop Mode: OFF'}
+              onClick={toggleLoop}
+              title={
+                isLooping
+                  ? isTr
+                    ? 'Tek Parça Döngü: AÇIK'
+                    : 'Track Loop: ON'
+                  : isTr
+                  ? 'Tek Parça Döngü: KAPALI'
+                  : 'Track Loop: OFF'
+              }
               className={`p-1.5 rounded transition-colors cursor-pointer ${
                 isLooping ? 'text-amber-400 bg-amber-400/10' : 'text-neutral-500 hover:text-neutral-300'
               }`}
@@ -392,8 +408,8 @@ export function StudioApp() {
           </div>
         </div>
 
-        {/* Right: Master Volume & Stereo Peak Meters */}
-        <div className="hidden sm:flex items-center gap-3 shrink-0">
+        {/* Right: Master Volume, Share & Stereo Peak Meters (Accessible on mobile & desktop) */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {/* Master Stereo Level Meter */}
           <div className="hidden md:flex flex-col gap-0.5 bg-black/60 p-1.5 rounded-md border border-white/10">
             <div className="flex items-center gap-1 text-[8px] font-mono text-neutral-400 leading-none">
@@ -423,6 +439,7 @@ export function StudioApp() {
             <button
               type="button"
               onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
+              aria-label={volume === 0 ? (isTr ? 'Sesi aç' : 'Unmute') : (isTr ? 'Sessize al' : 'Mute')}
               className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
             >
               {volume === 0 ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4" />}
@@ -433,10 +450,11 @@ export function StudioApp() {
               max={1}
               step={0.01}
               value={volume}
+              aria-label={isTr ? 'Ana ses seviyesi' : 'Master volume'}
               onChange={(e) => setVolume(parseFloat(e.target.value))}
-              className="w-16 sm:w-20 accent-emerald-500 h-1 bg-neutral-800 rounded-lg cursor-pointer"
+              className="w-14 sm:w-20 accent-emerald-500 h-1 bg-neutral-800 rounded-lg cursor-pointer"
             />
-            <span className="text-[10px] font-mono tabular-nums w-7 text-right text-neutral-400">
+            <span className="hidden sm:inline text-[10px] font-mono tabular-nums w-7 text-right text-neutral-400">
               {Math.round(volume * 100)}%
             </span>
           </div>
@@ -445,11 +463,11 @@ export function StudioApp() {
           <button
             type="button"
             onClick={() => copyPortfolioDeepLink('studio')}
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition-all cursor-pointer shadow-2xs"
-            title="Studio Bağlantısını Kopyala (Deep Link)"
+            className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition-all cursor-pointer shadow-2xs"
+            title={isTr ? 'Studio Bağlantısını Kopyala (Deep Link)' : 'Copy Studio Link (Deep Link)'}
           >
             <Share2 className="w-3.5 h-3.5 text-violet-400" />
-            <span className="hidden md:inline text-[11px]">Paylaş</span>
+            <span className="hidden md:inline text-[11px]">{isTr ? 'Paylaş' : 'Share'}</span>
           </button>
         </div>
       </header>
@@ -467,7 +485,7 @@ export function StudioApp() {
             }`}
           >
             <Layers className="w-3.5 h-3.5 text-violet-400" />
-            <span>Arrangement & Waveforms</span>
+            <span>{isTr ? 'Aranjman & Dalga Formu' : 'Arrangement & Waveforms'}</span>
           </button>
 
           <button
@@ -480,7 +498,7 @@ export function StudioApp() {
             }`}
           >
             <Radio className="w-3.5 h-3.5 text-pink-400" />
-            <span>🥁 Beat Pad & Sampler</span>
+            <span>🥁 {isTr ? 'Beat Pad & Örnekleyici' : 'Beat Pad & Sampler'}</span>
           </button>
         </div>
 
@@ -489,7 +507,7 @@ export function StudioApp() {
           onClick={() => openFinderToSection('music')}
           className="hidden sm:flex items-center gap-1 text-[11px] text-neutral-400 hover:text-violet-300 transition-colors cursor-pointer shrink-0"
         >
-          <span>View in Finder ↗</span>
+          <span>{isTr ? 'Finder’da Aç ↗' : 'View in Finder ↗'}</span>
           <ExternalLink className="w-3 h-3" />
         </button>
       </div>
@@ -754,9 +772,19 @@ export function StudioApp() {
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-1">
-                  <span>💡 Click anywhere along the waveform to scrub or seek through the track.</span>
+                  <span>
+                    {isTr
+                      ? '💡 Parça içinde ileri/geri sarmak için dalga formuna tıklayın.'
+                      : '💡 Click anywhere along the waveform to scrub or seek through the track.'}
+                  </span>
                   <span className="font-mono text-emerald-400 text-xs">
-                    {isPlaying ? '● LIVE PLAYING' : '○ PAUSED'}
+                    {isPlaying
+                      ? isTr
+                        ? '● CANLI ÇALIYOR'
+                        : '● LIVE PLAYING'
+                      : isTr
+                      ? '○ DURAKLATILDI'
+                      : '○ PAUSED'}
                   </span>
                 </div>
               </div>
@@ -766,9 +794,15 @@ export function StudioApp() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-neutral-200 flex items-center gap-1.5">
                     <Sliders className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Real-Time Spectrum Analyzer (Sub 20Hz - Air 20kHz)</span>
+                    <span>
+                      {isTr
+                        ? 'Gerçek Zamanlı Spektrum Analizörü (Sub 20Hz - Air 20kHz)'
+                        : 'Real-Time Spectrum Analyzer (Sub 20Hz - Air 20kHz)'}
+                    </span>
                   </span>
-                  <span className="text-[10px] text-neutral-400 font-mono">Master Bus Output</span>
+                  <span className="text-[10px] text-neutral-400 font-mono">
+                    {isTr ? 'Ana Çıkış Veriyolu' : 'Master Bus Output'}
+                  </span>
                 </div>
 
                 <StudioSpectrumCanvas isPlaying={isPlaying} volume={volume} />

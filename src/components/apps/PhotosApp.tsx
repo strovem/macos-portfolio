@@ -20,6 +20,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useOverlayStore } from '@/stores/useOverlayStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 import { ORIGINAL_TRACKS } from '@/data/music';
 
 interface PhotoItem {
@@ -151,6 +152,8 @@ export const PhotosApp: React.FC = () => {
   const togglePlay = useAudioStore((s) => s.togglePlay);
   const registerQuickLook = useOverlayStore((s) => s.registerQuickLook);
   const unregisterQuickLook = useOverlayStore((s) => s.unregisterQuickLook);
+  const language = useSettingsStore((s) => s.language);
+  const isTr = language === 'tr';
 
   React.useEffect(() => {
     if (!lightboxPhoto) return;
@@ -211,7 +214,7 @@ export const PhotosApp: React.FC = () => {
           }`}
         >
           <ImageIcon className="w-3.5 h-3.5" />
-          <span>Tüm Kareler ({PHOTOS.length})</span>
+          <span>{isTr ? `Tüm Kareler (${PHOTOS.length})` : `All Visuals (${PHOTOS.length})`}</span>
         </button>
 
         <button
@@ -237,7 +240,7 @@ export const PhotosApp: React.FC = () => {
           }`}
         >
           <Sliders className="w-3.5 h-3.5" />
-          <span>Analog Synths</span>
+          <span>{isTr ? 'Analog Synths' : 'Analog Gear'}</span>
         </button>
 
         <button
@@ -250,7 +253,7 @@ export const PhotosApp: React.FC = () => {
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
-          <span>Aranjman</span>
+          <span>{isTr ? 'Aranjman' : 'Sessions'}</span>
         </button>
 
         <button
@@ -263,7 +266,7 @@ export const PhotosApp: React.FC = () => {
           }`}
         >
           <Heart className="w-3.5 h-3.5" />
-          <span>Kulüp & Sahne</span>
+          <span>{isTr ? 'Kulüp & Sahne' : 'Club & Live'}</span>
         </button>
       </div>
 
@@ -286,7 +289,7 @@ export const PhotosApp: React.FC = () => {
             >
               <div className="flex items-center gap-2">
                 <ImageIcon className="w-3.5 h-3.5" />
-                <span>Tüm Kareler</span>
+                <span>{isTr ? 'Tüm Kareler' : 'All Visuals'}</span>
               </div>
               <span className={`text-[10px] ${selectedCategory === 'all' ? 'text-white/80' : 'text-slate-400'}`}>
                 {PHOTOS.length}
@@ -322,7 +325,7 @@ export const PhotosApp: React.FC = () => {
             >
               <div className="flex items-center gap-2">
                 <Sliders className="w-3.5 h-3.5" />
-                <span>Analog Synths & Donanım</span>
+                <span>{isTr ? 'Analog Synths & Donanım' : 'Analog Synths & Gear'}</span>
               </div>
               <span className={`text-[10px] ${selectedCategory === 'gear' ? 'text-white/80' : 'text-slate-400'}`}>
                 {PHOTOS.filter((p) => p.category === 'gear').length}
@@ -340,7 +343,7 @@ export const PhotosApp: React.FC = () => {
             >
               <div className="flex items-center gap-2">
                 <Layers className="w-3.5 h-3.5" />
-                <span>DAW & Aranjman</span>
+                <span>{isTr ? 'DAW & Aranjman' : 'DAW & Sessions'}</span>
               </div>
               <span className={`text-[10px] ${selectedCategory === 'sessions' ? 'text-white/80' : 'text-slate-400'}`}>
                 {PHOTOS.filter((p) => p.category === 'sessions').length}
@@ -358,7 +361,7 @@ export const PhotosApp: React.FC = () => {
             >
               <div className="flex items-center gap-2">
                 <Heart className="w-3.5 h-3.5" />
-                <span>Kulüp & Sahne</span>
+                <span>{isTr ? 'Kulüp & Sahne' : 'Club & Stage'}</span>
               </div>
               <span className={`text-[10px] ${selectedCategory === 'club' ? 'text-white/80' : 'text-slate-400'}`}>
                 {PHOTOS.filter((p) => p.category === 'club').length}
@@ -370,7 +373,11 @@ export const PhotosApp: React.FC = () => {
         {/* Footer info */}
         <div className="pt-3 border-t border-black/5 dark:border-white/5 text-[11px] text-slate-400 dark:text-neutral-500 px-2 flex flex-col gap-0.5">
           <span className="font-semibold text-slate-700 dark:text-slate-300">Hüseyin Korumtaş Studio</span>
-          <span>{filteredPhotos.length} Kare • Görsel & Ses Arşivi</span>
+          <span>
+            {isTr
+              ? `${filteredPhotos.length} Konsept Kartı • Ses Arşivi`
+              : `${filteredPhotos.length} Concept Cards • Audio Archive`}
+          </span>
         </div>
       </div>
 
@@ -390,9 +397,9 @@ export const PhotosApp: React.FC = () => {
               <div
                 className={`w-full h-full bg-gradient-to-tr ${photo.gradient} p-3 flex flex-col justify-between text-white transition-transform group-hover:scale-105 duration-300`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-1">
                   <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-black/40 backdrop-blur-xs">
-                    {photo.category}
+                    {isTr ? 'Konsept Vitrin' : 'Concept Showcase'}
                   </span>
                   <div className="flex items-center gap-1">
                     {photo.relatedTrackId && (
@@ -467,10 +474,10 @@ export const PhotosApp: React.FC = () => {
 
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/40 backdrop-blur-md">
-                    {lightboxPhoto.category}
+                    {isTr ? 'Konsept Vitrin' : 'Concept Showcase'}
                   </span>
                   <span className="text-[10px] opacity-80 backdrop-blur-md px-2 py-0.5 rounded-full bg-black/30">
-                    Hüseyin Korumtaş Archive
+                    {lightboxPhoto.category}
                   </span>
                 </div>
 
@@ -512,12 +519,12 @@ export const PhotosApp: React.FC = () => {
                       {isCurrentTrackPlaying ? (
                         <>
                           <Pause className="w-3.5 h-3.5 fill-current" />
-                          <span>Duraklat</span>
+                          <span>{isTr ? 'Duraklat' : 'Pause'}</span>
                         </>
                       ) : (
                         <>
                           <Play className="w-3.5 h-3.5 fill-current" />
-                          <span>Bu Eseri Dinle</span>
+                          <span>{isTr ? 'Bu Eseri Dinle' : 'Play Track'}</span>
                         </>
                       )}
                     </button>
@@ -543,7 +550,9 @@ export const PhotosApp: React.FC = () => {
                 {lightboxPhoto.gearList && lightboxPhoto.gearList.length > 0 && (
                   <div className="flex flex-col gap-1.5 pt-1">
                     <span className="font-semibold text-[11px] text-slate-800 dark:text-slate-200">
-                      Kullanılan Enstrüman & Prodüksiyon Donanımları:
+                      {isTr
+                        ? 'Kullanılan Enstrüman & Prodüksiyon Donanımları:'
+                        : 'Studio Instruments & Production Chain:'}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {lightboxPhoto.gearList.map((gear, idx) => (

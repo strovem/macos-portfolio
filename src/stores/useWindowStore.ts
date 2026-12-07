@@ -217,11 +217,11 @@ function getNextActiveWindowId(
 
 export const useWindowStore = create<WindowStoreState>((set, get) => ({
   windows: DEFAULT_WINDOWS,
-  activeWindowId: 'finder',
+  activeWindowId: null,
   maxZIndex: 20,
   finderSection: 'documents',
   activePresentationSlug: null,
-  stageWindowIds: ['finder'],
+  stageWindowIds: [],
   isDesktopPeeked: false,
 
   setFinderSection: (section: FinderSection) => set({ finderSection: section }),

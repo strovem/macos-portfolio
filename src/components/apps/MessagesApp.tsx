@@ -5,11 +5,6 @@ import {
   Send,
   Search,
   CheckCheck,
-  User,
-  Sparkles,
-  Smile,
-  Paperclip,
-  Check,
   AlertCircle,
   Loader2,
   Mail,
@@ -17,85 +12,97 @@ import {
 } from 'lucide-react';
 import { playMessageSentSound } from '@/utils/soundEffects';
 import { useNotificationStore } from '@/stores/useNotificationStore';
+import { useSettingsStore } from '@/stores/useSettingsStore';
+import { CONTACT_EMAIL } from '@/lib/siteConfig';
+import { buildContactMailtoHref } from '@/lib/contactMail';
 
 interface ChatMessage {
   id: string;
   sender: 'user' | 'huseyin';
   text: string;
   time: string;
-  status?: 'sending' | 'delivered';
+  status?: 'sending' | 'delivered' | 'fallback';
+  mailtoHref?: string;
 }
 
 interface ChatThread {
-  id: string;
-  name: string;
-  role: string;
+  id: 'huseyin' | 'collaboration';
+  nameTr: string;
+  nameEn: string;
+  roleTr: string;
+  roleEn: string;
   avatarText: string;
   avatarBg: string;
-  unread: boolean;
   messages: ChatMessage[];
 }
 
-const INITIAL_THREADS: ChatThread[] = [
-  {
-    id: 'huseyin',
-    name: 'Hüseyin Korumtaş',
-    role: 'Creative Producer & Audio Lead',
-    avatarText: 'HK',
-    avatarBg: 'bg-gradient-to-tr from-blue-500 to-indigo-600',
-    unread: false,
-    messages: [
-      {
-        id: 'h1',
-        sender: 'huseyin',
-        text: 'Hey there! Welcome to my creative workspace. 👋',
-        time: '10:30',
-      },
-      {
-        id: 'h2',
-        sender: 'huseyin',
-        text: 'Feel free to leave a direct message for music production, commercial jingles, or creative collaborations. Messages are sent straight to my inbox at korumtashuseyin@gmail.com.',
-        time: '10:31',
-      },
-    ],
-  },
-  {
-    id: 'collaboration',
-    name: 'Projects & Collaborations',
-    role: 'Commercial & Audio Inquiries',
-    avatarText: 'HK',
-    avatarBg: 'bg-gradient-to-tr from-emerald-500 to-teal-600',
-    unread: false,
-    messages: [
-      {
-        id: 'r1',
-        sender: 'huseyin',
-        text: 'Hello! Looking to produce an advertising jingle, club release, or bespoke sound identity?',
-        time: 'Yesterday',
-      },
-      {
-        id: 'r2',
-        sender: 'user',
-        text: 'Yes! Loved your audiovisual rhythm and sound design work and would like to discuss an upcoming campaign.',
-        time: 'Yesterday',
-        status: 'delivered',
-      },
-    ],
-  },
-];
+function createInitialThreads(lang: 'tr' | 'en'): ChatThread[] {
+  return [
+    {
+      id: 'huseyin',
+      nameTr: 'Hüseyin Korumtaş',
+      nameEn: 'Hüseyin Korumtaş',
+      roleTr: 'Reklam · Yazılım · Müzik Prodüksiyonu',
+      roleEn: 'Advertising · Software · Music Production',
+      avatarText: 'HK',
+      avatarBg: 'bg-gradient-to-tr from-blue-500 to-indigo-600',
+      messages: [
+        {
+          id: 'h1',
+          sender: 'huseyin',
+          text:
+            lang === 'tr'
+              ? 'Selam! Yaratıcı çalışma alanıma hoş geldin. 👋'
+              : 'Hey there! Welcome to my creative workspace. 👋',
+          time: '10:30',
+        },
+        {
+          id: 'h2',
+          sender: 'huseyin',
+          text:
+            lang === 'tr'
+              ? `Müzik prodüksiyonu, reklam kampanyaları veya yazılım projeleri için doğrudan yazabilirsin (${CONTACT_EMAIL}).`
+              : `Leave a direct message for music production, advertising campaigns, or software collaborations (${CONTACT_EMAIL}).`,
+          time: '10:31',
+        },
+      ],
+    },
+    {
+      id: 'collaboration',
+      nameTr: 'Proje & İşbirlikleri',
+      nameEn: 'Projects & Collaborations',
+      roleTr: 'Reklam · Jingle · Web & Yazılım Talepleri',
+      roleEn: 'Commercial · Jingle · Web & Software Inquiries',
+      avatarText: 'PR',
+      avatarBg: 'bg-gradient-to-tr from-emerald-500 to-teal-600',
+      messages: [
+        {
+          id: 'r1',
+          sender: 'huseyin',
+          text:
+            lang === 'tr'
+              ? 'Merhaba! Bir marka kampanyası, reklam jingle\'ı veya etkileşimli yazılım projesi mi planlıyorsun? Kısa özetini buradan iletebilirsin.'
+              : 'Hello! Planning a brand campaign, commercial jingle, or interactive web/software project? Send a quick brief right here.',
+          time: lang === 'tr' ? 'Dün' : 'Yesterday',
+        },
+      ],
+    },
+  ];
+}
 
 export const MessagesApp: React.FC = () => {
-  const [threads, setThreads] = useState<ChatThread[]>(INITIAL_THREADS);
-  const [activeThreadId, setActiveThreadId] = useState<string>('huseyin');
+  const language = useSettingsStore((s) => s.language);
+  const [threads, setThreads] = useState<ChatThread[]>(() => createInitialThreads(language));
+  const [activeThreadId, setActiveThreadId] = useState<'huseyin' | 'collaboration'>('huseyin');
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileView, setMobileView] = useState<'threads' | 'chat'>('chat');
 
-  // Contact form fields
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [messageText, setMessageText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [fallbackMailto, setFallbackMailto] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -109,7 +116,6 @@ export const MessagesApp: React.FC = () => {
 
   const activeThread = threads.find((t) => t.id === activeThreadId) || threads[0];
 
-  // Auto-scroll on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [activeThread.messages, isTyping]);
@@ -117,29 +123,40 @@ export const MessagesApp: React.FC = () => {
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+    setFallbackMailto(null);
 
-    // Validation
-    if (!messageText.trim()) {
+    if (!messageText.trim()) return;
+
+    if (name.trim().length < 2) {
+      setFormError(
+        language === 'tr'
+          ? 'Lütfen adınızı girin (en az 2 karakter).'
+          : 'Please enter your name (at least 2 characters).'
+      );
       return;
     }
 
-    if (activeThread.id === 'huseyin') {
-      if (!name.trim()) {
-        setFormError('Please enter your name.');
-        return;
-      }
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!email.trim() || !emailRegex.test(email.trim())) {
-        setFormError('Please provide a valid email address (e.g. name@domain.com).');
-        return;
-      }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email.trim() || !emailRegex.test(email.trim())) {
+      setFormError(
+        language === 'tr'
+          ? 'Lütfen geçerli bir e-posta adresi girin (örn. ad@firma.com).'
+          : 'Please provide a valid email address (e.g. name@domain.com).'
+      );
+      return;
     }
 
     const currentText = messageText.trim();
-    const senderName = name.trim() || 'Visitor';
+    const senderName = name.trim();
     const senderEmail = email.trim();
+    const targetThreadId = activeThread.id;
+    const directMailto = buildContactMailtoHref({
+      name: senderName,
+      email: senderEmail,
+      message: currentText,
+      channel: targetThreadId,
+    });
 
-    // Optimistically append sent bubble
     playMessageSentSound();
     const userMsgId = 'msg-' + Date.now();
     const newMsg: ChatMessage = {
@@ -147,75 +164,132 @@ export const MessagesApp: React.FC = () => {
       sender: 'user',
       text: currentText,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      status: 'delivered',
+      status: 'sending',
     };
 
     setThreads((prev) =>
       prev.map((t) =>
-        t.id === activeThread.id
-          ? { ...t, messages: [...t.messages, newMsg] }
-          : t
+        t.id === targetThreadId ? { ...t, messages: [...t.messages, newMsg] } : t
       )
     );
     setMessageText('');
     setIsSubmitting(true);
 
     try {
-      if (activeThread.id === 'huseyin') {
-        // Send to real contact API route which forwards to korumtashuseyin@gmail.com
-        await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: senderName,
-            email: senderEmail,
-            message: currentText,
-          }),
-        });
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          message: currentText,
+          channel: targetThreadId,
+        }),
+      });
 
-        // Trigger system notification
+      const payload = await res.json().catch(() => ({}));
+
+      if (res.ok && payload.success) {
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id === targetThreadId
+              ? {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === userMsgId ? { ...m, status: 'delivered' } : m
+                  ),
+                }
+              : t
+          )
+        );
+
         useNotificationStore.getState().pushNotification({
-          title: 'Mesaj Gönderildi',
-          message: `${senderName}, mesajınız Hüseyin Korumtaş'a iletildi.`,
+          title: language === 'tr' ? 'Mesaj İletildi' : 'Message Sent',
+          message:
+            language === 'tr'
+              ? `${senderName}, mesajınız ${CONTACT_EMAIL} adresine iletildi.`
+              : `${senderName}, your message was delivered to ${CONTACT_EMAIL}.`,
           appId: 'messages',
           targetAppId: 'messages',
         });
 
-        // Show typing indicator
         setIsTyping(true);
-
         if (replyTimerRef.current) clearTimeout(replyTimerRef.current);
         replyTimerRef.current = setTimeout(() => {
           setIsTyping(false);
           const autoReply: ChatMessage = {
             id: 'reply-' + Date.now(),
             sender: 'huseyin',
-            text: `Thanks for reaching out, ${senderName}! I've received your note and will get back to you shortly at ${senderEmail}. Best regards! 👋 — Hüseyin Korumtaş`,
+            text:
+              language === 'tr'
+                ? `Teşekkürler ${senderName}! Mesajın e-posta kutuma ulaştı, en kısa sürede ${senderEmail} üzerinden dönüş yapacağım. 👋 — Hüseyin`
+                : `Thanks ${senderName}! Your message reached my inbox and I'll reply soon at ${senderEmail}. 👋 — Hüseyin`,
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           };
-
           setThreads((prev) =>
             prev.map((t) =>
-              t.id === 'huseyin'
-                ? { ...t, messages: [...t.messages, autoReply] }
-                : t
+              t.id === targetThreadId ? { ...t, messages: [...t.messages, autoReply] } : t
             )
           );
           replyTimerRef.current = null;
-        }, 1200);
+        }, 900);
+      } else {
+        const href = typeof payload.mailtoHref === 'string' ? payload.mailtoHref : directMailto;
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id === targetThreadId
+              ? {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === userMsgId ? { ...m, status: 'fallback', mailtoHref: href } : m
+                  ),
+                }
+              : t
+          )
+        );
+        setFallbackMailto(href);
+        setFormError(
+          language === 'tr'
+            ? 'Sunucu üzerinden direkt gönderim şu an kapalı — aşağıdaki butonla e-posta uygulamanızdan tek tıkla gönderebilirsiniz.'
+            : 'Direct server mail is currently unavailable — click below to send directly via your email app.'
+        );
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setThreads((prev) =>
+        prev.map((t) =>
+          t.id === targetThreadId
+            ? {
+                ...t,
+                messages: t.messages.map((m) =>
+                  m.id === userMsgId ? { ...m, status: 'fallback', mailtoHref: directMailto } : m
+                ),
+              }
+            : t
+        )
+      );
+      setFallbackMailto(directMailto);
+      setFormError(
+        language === 'tr'
+          ? 'Bağlantı hatası oluştu — mesajınızı aşağıdaki doğrudan e-posta bağlantısıyla iletebilirsiniz.'
+          : 'Network error — send your message directly using the email button below.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const filteredThreads = threads.filter(
-    (t) =>
-      t.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      t.role.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredThreads = threads.filter((t) => {
+    const q = searchQuery.toLowerCase();
+    return (
+      t.nameTr.toLowerCase().includes(q) ||
+      t.nameEn.toLowerCase().includes(q) ||
+      t.roleTr.toLowerCase().includes(q) ||
+      t.roleEn.toLowerCase().includes(q)
+    );
+  });
+
+  const activeName = language === 'tr' ? activeThread.nameTr : activeThread.nameEn;
+  const activeRole = language === 'tr' ? activeThread.roleTr : activeThread.roleEn;
 
   return (
     <div className="flex h-full w-full bg-white dark:bg-neutral-900 text-slate-800 dark:text-neutral-100 select-none overflow-hidden font-sans">
@@ -226,7 +300,6 @@ export const MessagesApp: React.FC = () => {
         } md:flex w-full md:w-60 shrink-0 bg-neutral-100/70 dark:bg-neutral-950/40 border-r border-black/5 dark:border-white/5 flex-col justify-between backdrop-blur-md`}
       >
         <div>
-          {/* Search Header */}
           <div className="p-3 border-b border-black/5 dark:border-white/5">
             <div className="relative flex items-center">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
@@ -234,17 +307,18 @@ export const MessagesApp: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search conversations..."
+                placeholder={language === 'tr' ? 'Sohbetlerde ara...' : 'Search conversations...'}
                 className="w-full h-8 pl-8 pr-3 text-base sm:text-xs rounded-lg bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50"
               />
             </div>
           </div>
 
-          {/* Conversation List */}
           <div className="p-2 flex flex-col gap-1">
             {filteredThreads.map((thread) => {
               const isSelected = thread.id === activeThread.id;
               const lastMessage = thread.messages[thread.messages.length - 1];
+              const tName = language === 'tr' ? thread.nameTr : thread.nameEn;
+              const tRole = language === 'tr' ? thread.roleTr : thread.roleEn;
 
               return (
                 <button
@@ -260,7 +334,6 @@ export const MessagesApp: React.FC = () => {
                       : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-700 dark:text-neutral-200'
                   }`}
                 >
-                  {/* Contact Avatar */}
                   <div
                     className={`w-9 h-9 rounded-full shrink-0 flex items-center justify-center font-bold text-xs text-white shadow-xs ${thread.avatarBg}`}
                   >
@@ -274,7 +347,7 @@ export const MessagesApp: React.FC = () => {
                           isSelected ? 'text-white' : 'text-slate-900 dark:text-white'
                         }`}
                       >
-                        {thread.name}
+                        {tName}
                       </span>
                       <span
                         className={`text-[10px] ${
@@ -289,7 +362,7 @@ export const MessagesApp: React.FC = () => {
                         isSelected ? 'text-white/80' : 'text-slate-500 dark:text-neutral-400'
                       }`}
                     >
-                      {lastMessage ? lastMessage.text : thread.role}
+                      {lastMessage ? lastMessage.text : tRole}
                     </div>
                   </div>
                 </button>
@@ -298,10 +371,14 @@ export const MessagesApp: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer status */}
         <div className="p-3 border-t border-black/5 dark:border-white/5 text-[11px] text-center text-slate-400 dark:text-neutral-500 flex items-center justify-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
-          <span>iMessage Connected</span>
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="inline-flex items-center gap-1.5 text-slate-600 dark:text-neutral-300 hover:text-[#007AFF] transition-colors"
+          >
+            <Mail className="w-3.5 h-3.5 text-[#007AFF]" />
+            <span className="truncate">{CONTACT_EMAIL}</span>
+          </a>
         </div>
       </div>
 
@@ -311,38 +388,42 @@ export const MessagesApp: React.FC = () => {
           mobileView === 'threads' ? 'hidden' : 'flex'
         } md:flex flex-1 flex-col h-full overflow-hidden bg-neutral-50/30 dark:bg-neutral-900/40`}
       >
-        {/* Chat Header */}
         <div className="h-12 px-3 sm:px-6 border-b border-black/5 dark:border-white/5 flex items-center justify-between bg-white/60 dark:bg-neutral-900/60 backdrop-blur-md shrink-0">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setMobileView('threads')}
-              className="flex md:hidden items-center gap-1 text-[#007AFF] hover:underline font-semibold text-xs mr-1 cursor-pointer"
+              className="flex md:hidden items-center gap-1 text-[#007AFF] hover:underline font-semibold text-xs mr-1 cursor-pointer shrink-0"
             >
-              <span>‹ Chats</span>
+              <span>{language === 'tr' ? '‹ Sohbetler' : '‹ Chats'}</span>
             </button>
             <div
-              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs text-white ${activeThread.avatarBg}`}
+              className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 ${activeThread.avatarBg}`}
             >
               {activeThread.avatarText}
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-2">
-                <span>{activeThread.name}</span>
-                {activeThread.id === 'huseyin' && (
-                  <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-normal">
-                    Available for Projects
-                  </span>
-                )}
+                <span className="truncate">{activeName}</span>
+                <span className="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-normal shrink-0">
+                  {language === 'tr' ? 'Projelere Açık' : 'Available for Projects'}
+                </span>
               </div>
-              <div className="text-[11px] text-slate-400 dark:text-neutral-500">
-                {activeThread.role} · korumtashuseyin@gmail.com
+              <div className="text-[11px] text-slate-400 dark:text-neutral-500 truncate">
+                {activeRole} · {CONTACT_EMAIL}
               </div>
             </div>
           </div>
+
+          <a
+            href={`mailto:${CONTACT_EMAIL}`}
+            className="hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-[#007AFF]/15 text-slate-700 dark:text-neutral-200 transition-colors shrink-0"
+          >
+            <Mail className="w-3 h-3 text-[#007AFF]" />
+            <span>{language === 'tr' ? 'E-posta' : 'Email'}</span>
+          </a>
         </div>
 
-        {/* Chat Messages Stream */}
         <div className="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-3 custom-scrollbar">
           {activeThread.messages.map((msg) => {
             const isUser = msg.sender === 'user';
@@ -362,13 +443,34 @@ export const MessagesApp: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-1.5 text-[10px] text-slate-400 dark:text-neutral-500 mt-1 px-1">
                   <span>{msg.time}</span>
-                  {isUser && (
+                  {isUser && msg.status === 'sending' && (
+                    <>
+                      <span>•</span>
+                      <span className="text-slate-400 flex items-center gap-0.5">
+                        <Loader2 className="w-2.5 h-2.5 animate-spin" />
+                        <span>{language === 'tr' ? 'Gönderiliyor' : 'Sending'}</span>
+                      </span>
+                    </>
+                  )}
+                  {isUser && msg.status === 'delivered' && (
                     <>
                       <span>•</span>
                       <span className="text-[#007AFF] font-medium flex items-center gap-0.5">
                         <CheckCheck className="w-3 h-3" />
-                        <span>Delivered</span>
+                        <span>{language === 'tr' ? 'İletildi' : 'Delivered'}</span>
                       </span>
+                    </>
+                  )}
+                  {isUser && msg.status === 'fallback' && msg.mailtoHref && (
+                    <>
+                      <span>•</span>
+                      <a
+                        href={msg.mailtoHref}
+                        className="text-amber-600 dark:text-amber-400 font-medium hover:underline inline-flex items-center gap-0.5"
+                      >
+                        <ExternalLink className="w-2.5 h-2.5" />
+                        <span>{language === 'tr' ? 'E-posta ile Gönder' : 'Send via Email'}</span>
+                      </a>
                     </>
                   )}
                 </div>
@@ -376,7 +478,6 @@ export const MessagesApp: React.FC = () => {
             );
           })}
 
-          {/* Typing Indicator */}
           {isTyping && (
             <div className="flex items-center gap-1.5 p-2 px-3 rounded-2xl bg-neutral-200/80 dark:bg-neutral-800 text-slate-500 dark:text-neutral-400 rounded-bl-sm w-fit border border-black/5 dark:border-white/5">
               <span className="w-1.5 h-1.5 bg-slate-400 dark:bg-neutral-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
@@ -388,40 +489,45 @@ export const MessagesApp: React.FC = () => {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Form Error Banner */}
         {formError && (
-          <div className="mx-4 mb-2 p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs flex items-center gap-2">
-            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-            <span>{formError}</span>
+          <div className="mx-4 mb-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{formError}</span>
+            </div>
+            {fallbackMailto && (
+              <a
+                href={fallbackMailto}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#007AFF] hover:bg-[#007AFF]/90 text-white font-semibold text-[11px] shrink-0"
+              >
+                <Mail className="w-3 h-3" />
+                <span>{language === 'tr' ? 'E-posta Uygulamasını Aç' : 'Open Email App'}</span>
+              </a>
+            )}
           </div>
         )}
 
-        {/* Contact Input / Message Composer */}
         <form
           onSubmit={handleSendMessage}
           className="p-3 border-t border-black/5 dark:border-white/5 bg-white/70 dark:bg-neutral-900/70 backdrop-blur-md flex flex-col gap-2 shrink-0"
         >
-          {/* Visitor Name & Email Row (when contacting Hüseyin) */}
-          {activeThread.id === 'huseyin' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <input
-                type="text"
-                placeholder="Your Name (e.g. Alex Smith)"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="h-8 px-3 rounded-lg bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
-              />
-              <input
-                type="email"
-                placeholder="Your Email (e.g. alex@company.com)"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-8 px-3 rounded-lg bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
-              />
-            </div>
-          )}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <input
+              type="text"
+              placeholder={language === 'tr' ? 'Adınız (örn. Ece Yılmaz)' : 'Your Name (e.g. Alex Smith)'}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="h-8 px-3 rounded-lg bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
+            />
+            <input
+              type="email"
+              placeholder={language === 'tr' ? 'E-postanız (örn. ad@firma.com)' : 'Your Email (e.g. alex@company.com)'}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-8 px-3 rounded-lg bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
+            />
+          </div>
 
-          {/* Message input & Send Button */}
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <input
@@ -429,17 +535,18 @@ export const MessagesApp: React.FC = () => {
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
                 placeholder={
-                  activeThread.id === 'huseyin'
-                    ? 'Write your message or project inquiry...'
-                    : `Message ${activeThread.name}...`
+                  language === 'tr'
+                    ? 'Mesajınızı veya proje detayını yazın...'
+                    : 'Write your message or project inquiry...'
                 }
-                className="w-full h-9 pl-3.5 pr-8 rounded-full bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
+                className="w-full h-9 pl-3.5 pr-4 rounded-full bg-black/5 dark:bg-white/10 text-slate-800 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-[#007AFF]/50 text-base sm:text-xs"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting || !messageText.trim()}
+              aria-label={language === 'tr' ? 'Gönder' : 'Send'}
               className="w-9 h-9 rounded-full bg-[#007AFF] hover:bg-[#007AFF]/90 disabled:opacity-40 disabled:hover:bg-[#007AFF] text-white flex items-center justify-center transition-all shadow-sm shrink-0 cursor-pointer"
             >
               {isSubmitting ? (

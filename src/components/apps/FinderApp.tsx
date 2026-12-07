@@ -43,6 +43,7 @@ import { FinderQuickLookModal } from './FinderQuickLookModal';
 import { playTrashSound, playDropSnapSound, playTrashCrumpleSound, playWindowCloseSound } from '@/utils/soundEffects';
 import { useDragStore } from '@/stores/useDragStore';
 import { useNotificationStore } from '@/stores/useNotificationStore';
+import { useTrashStore } from '@/stores/useTrashStore';
 import { copyPortfolioDeepLink } from '@/hooks/useUrlDeepLink';
 
 type SidebarSection =
@@ -262,9 +263,9 @@ const DOWNLOADS_FILES: FinderFileItem[] = [
 const DESKTOP_FILES: FinderFileItem[] = [
   {
     id: 'dt-my-musics',
-    name: "My Music's",
+    name: 'My Music',
     dateModified: 'Nov 22, 2026, 8:15 PM',
-    size: '8 items',
+    size: `${ORIGINAL_TRACKS.length} items`,
     kind: 'Folder',
     targetSection: 'music',
   },
@@ -275,7 +276,7 @@ const DESKTOP_FILES: FinderFileItem[] = [
     size: '12 KB',
     kind: 'Markdown document',
     isMarkdown: true,
-    content: `# Hüseyin Korumtaş — Creative Producer\n\nIdeas into experiences.`,
+    content: `# Hüseyin Korumtaş — Reklam · Yazılım · Prodüksiyon\n\nIdeas into experiences.`,
   },
   {
     id: 'dt2',
@@ -289,10 +290,10 @@ const DESKTOP_FILES: FinderFileItem[] = [
 
 const MUSIC_FILES: FinderFileItem[] = ORIGINAL_TRACKS.map((t) => ({
   id: t.id,
-  name: t.src ? t.src.replace('/music/', '') : `${t.title}.wav`,
+  name: t.src ? t.src.replace('/music/', '') : `${t.title}.mp3`,
   dateModified: 'Nov 22, 2026, 8:15 PM',
-  size: t.durationSeconds > 200 ? '42.1 MB' : t.durationSeconds > 100 ? '6.6 MB' : '2.6 MB',
-  kind: t.src?.endsWith('.mp3') ? 'MP3 audio' : 'WAV audio',
+  size: t.fileSize,
+  kind: t.src?.endsWith('.wav') ? 'WAV audio' : 'MP3 audio',
   category: t.genre,
   tags: [`${t.bpm} BPM`, t.genre, t.year],
   content: `${t.title} — Composed & Produced by Hüseyin Korumtaş\nAlbum: ${t.album} (${t.year}) | Tempo: ${t.bpm} BPM | Genre: ${t.genre}\n\n${t.description}`,
@@ -362,15 +363,21 @@ const APPLICATIONS_FILES: FinderFileItem[] = [
     kind: 'Application',
     targetAppId: 'settings',
   },
-];
-
-const TRASH_FILES: FinderFileItem[] = [
   {
-    id: 't1',
-    name: 'Old_Draft_Notes.txt',
-    dateModified: 'Oct 15, 2026, 2:30 PM',
-    size: '4 KB',
-    kind: 'Plain text',
+    id: 'app6',
+    name: 'PowerPoint.app',
+    dateModified: 'Nov 22, 2026',
+    size: '46 MB',
+    kind: 'Application',
+    targetAppId: 'powerpoint',
+  },
+  {
+    id: 'app7',
+    name: 'Photos.app',
+    dateModified: 'Nov 22, 2026',
+    size: '28 MB',
+    kind: 'Application',
+    targetAppId: 'photos',
   },
 ];
 
@@ -401,6 +408,8 @@ export const FinderApp: React.FC = () => {
   const isAudioPlaying = useAudioStore((state) => state.isPlaying);
   const playTrack = useAudioStore((state) => state.playTrack);
   const togglePlay = useAudioStore((state) => state.togglePlay);
+  const trashItems = useTrashStore((state) => state.items);
+  const emptyTrash = useTrashStore((state) => state.emptyTrash);
 
   const finderSection = useWindowStore((state) => state.finderSection);
   const [activeSection, setActiveSection] = useState<SidebarSection>(finderSection || 'documents');
@@ -595,7 +604,7 @@ export const FinderApp: React.FC = () => {
   };
 
   // Retrieve files for the active section
-  const sectionFiles = useMemo(() => {
+  const sectionFiles = useMemo<FinderFileItem[]>(() => {
     switch (activeSection) {
       case 'recents':
         return RECENTS_FILES;
@@ -610,11 +619,11 @@ export const FinderApp: React.FC = () => {
       case 'applications':
         return APPLICATIONS_FILES;
       case 'trash':
-        return TRASH_FILES;
+        return trashItems;
       default:
         return DOCUMENTS_FILES;
     }
-  }, [activeSection]);
+  }, [activeSection, trashItems]);
 
   // Filter & sort files
   const displayedFiles = useMemo(() => {
@@ -683,7 +692,7 @@ export const FinderApp: React.FC = () => {
       case 'documents':
         return language === 'tr' ? 'Belgeler' : 'Documents';
       case 'music':
-        return language === 'tr' ? 'Müziklerim' : "My Music's";
+        return language === 'tr' ? 'Müziklerim' : 'My Music';
       case 'applications':
         return language === 'tr' ? 'Uygulamalar' : 'Applications';
       case 'trash':
@@ -720,15 +729,21 @@ export const FinderApp: React.FC = () => {
               onDoubleClick={handleHeaderDoubleClick}
               className="h-12 px-3.5 flex items-center justify-between cursor-default"
             >
-              <TrafficLights
-                onClose={windowContext?.onClose}
-                onMinimize={windowContext?.onMinimize}
-                onMaximize={windowContext?.onMaximize}
-                onTile={windowContext?.onTile}
-                tilePosition={windowContext?.tilePosition}
-                isMaximized={windowContext?.isMaximized}
-                isActive={windowContext?.isActive}
-              />
+              {!windowContext?.isMobile ? (
+                <TrafficLights
+                  onClose={windowContext?.onClose}
+                  onMinimize={windowContext?.onMinimize}
+                  onMaximize={windowContext?.onMaximize}
+                  onTile={windowContext?.onTile}
+                  tilePosition={windowContext?.tilePosition}
+                  isMaximized={windowContext?.isMaximized}
+                  isActive={windowContext?.isActive}
+                />
+              ) : (
+                <span className="text-xs font-semibold text-slate-700 dark:text-neutral-200">
+                  Finder
+                </span>
+              )}
 
               <div className="flex items-center gap-1.5">
                 <button
@@ -745,7 +760,7 @@ export const FinderApp: React.FC = () => {
                     onClick={windowContext.onClose}
                     className="px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[11px] font-medium text-slate-700 dark:text-neutral-200"
                   >
-                    {language === 'tr' ? 'Bitti' : 'Done'}
+                    {language === 'tr' ? 'Kapat' : 'Done'}
                   </button>
                 )}
               </div>
@@ -765,14 +780,14 @@ export const FinderApp: React.FC = () => {
                   }`}
                 >
                   <Clock className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Recents</span>
+                  <span>{language === 'tr' ? 'Son Kullanılanlar' : 'Recents'}</span>
                 </button>
               </div>
 
               {/* Favorites */}
               <div>
                 <div className="text-[11px] font-medium text-slate-400 dark:text-neutral-500 px-2 mb-1">
-                  Favorites
+                  {language === 'tr' ? 'Favoriler' : 'Favorites'}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <button
@@ -785,7 +800,7 @@ export const FinderApp: React.FC = () => {
                     }`}
                   >
                     <Download className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Downloads</span>
+                    <span>{language === 'tr' ? 'İndirilenler' : 'Downloads'}</span>
                   </button>
 
                   <button
@@ -798,10 +813,10 @@ export const FinderApp: React.FC = () => {
                     }`}
                   >
                     <Monitor className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Desktop</span>
+                    <span>{language === 'tr' ? 'Masaüstü' : 'Desktop'}</span>
                   </button>
 
-                  {/* Documents (Exact match to active pill in screenshot) */}
+                  {/* Documents */}
                   <button
                     type="button"
                     onClick={() => selectSection('documents', 'f1')}
@@ -818,7 +833,7 @@ export const FinderApp: React.FC = () => {
                           : 'text-slate-500'
                       }`}
                     />
-                    <span>Documents</span>
+                    <span>{language === 'tr' ? 'Belgeler' : 'Documents'}</span>
                   </button>
 
                   <button
@@ -831,7 +846,7 @@ export const FinderApp: React.FC = () => {
                     }`}
                   >
                     <Music2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>My Music&apos;s</span>
+                    <span>{language === 'tr' ? 'Müziklerim' : 'My Music'}</span>
                   </button>
 
                   <button
@@ -844,7 +859,7 @@ export const FinderApp: React.FC = () => {
                     }`}
                   >
                     <Layers className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Applications</span>
+                    <span>{language === 'tr' ? 'Uygulamalar' : 'Applications'}</span>
                   </button>
                 </div>
               </div>
@@ -852,20 +867,25 @@ export const FinderApp: React.FC = () => {
               {/* Locations */}
               <div>
                 <div className="text-[11px] font-medium text-slate-400 dark:text-neutral-500 px-2 mb-1">
-                  Locations
+                  {language === 'tr' ? 'Konumlar' : 'Locations'}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   <button
                     type="button"
                     onClick={() => selectSection('trash')}
-                    className={`flex items-center gap-2 w-full px-2 py-1 rounded-md text-xs transition-colors ${
+                    className={`flex items-center justify-between gap-2 w-full px-2 py-1 rounded-md text-xs transition-colors ${
                       activeSection === 'trash'
                         ? 'bg-[#E4E4E7] dark:bg-white/15 text-slate-900 dark:text-white font-medium'
                         : 'text-slate-600 dark:text-neutral-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                     }`}
                   >
-                    <Trash2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Trash</span>
+                    <span className="flex items-center gap-2">
+                      <Trash2 className="w-3.5 h-3.5 text-slate-500" />
+                      <span>{language === 'tr' ? 'Çöp Sepeti' : 'Trash'}</span>
+                    </span>
+                    {trashItems.length > 0 && (
+                      <span className="text-[10px] font-mono text-slate-400">{trashItems.length}</span>
+                    )}
                   </button>
                 </div>
               </div>
@@ -890,15 +910,17 @@ export const FinderApp: React.FC = () => {
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             {!isSidebarOpen && (
               <div className="flex items-center gap-2 mr-1 sm:mr-2 shrink-0">
-                <TrafficLights
-                  onClose={windowContext?.onClose}
-                  onMinimize={windowContext?.onMinimize}
-                  onMaximize={windowContext?.onMaximize}
-                  onTile={windowContext?.onTile}
-                  tilePosition={windowContext?.tilePosition}
-                  isMaximized={windowContext?.isMaximized}
-                  isActive={windowContext?.isActive}
-                />
+                {!windowContext?.isMobile && (
+                  <TrafficLights
+                    onClose={windowContext?.onClose}
+                    onMinimize={windowContext?.onMinimize}
+                    onMaximize={windowContext?.onMaximize}
+                    onTile={windowContext?.onTile}
+                    tilePosition={windowContext?.tilePosition}
+                    isMaximized={windowContext?.isMaximized}
+                    isActive={windowContext?.isActive}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => setIsSidebarOpen(true)}
@@ -1053,15 +1075,29 @@ export const FinderApp: React.FC = () => {
           {/* Trash Section Action Bar */}
           {activeSection === 'trash' && (
             <div className="mb-3.5 p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-neutral-400">Trash: {TRASH_FILES.length} items</span>
+              <span className="text-slate-500 dark:text-neutral-400">
+                {language === 'tr'
+                  ? `Çöp Sepeti: ${trashItems.length} öğe`
+                  : `Trash: ${trashItems.length} ${trashItems.length === 1 ? 'item' : 'items'}`}
+              </span>
               <button
                 type="button"
+                disabled={trashItems.length === 0}
                 onClick={() => {
+                  emptyTrash();
                   playTrashSound();
+                  pushNotification({
+                    title: language === 'tr' ? 'Çöp Sepeti Boşaltıldı' : 'Trash Emptied',
+                    message:
+                      language === 'tr'
+                        ? 'Geçici taslak dosyalar kalıcı olarak silindi.'
+                        : 'Temporary draft items have been permanently removed.',
+                    appId: 'trash',
+                  });
                 }}
-                className="px-3 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-700 hover:bg-rose-500 hover:text-white transition-colors text-xs font-medium cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-lg bg-neutral-200 dark:bg-neutral-700 hover:bg-rose-500 hover:text-white disabled:opacity-40 disabled:pointer-events-none transition-colors text-xs font-medium cursor-pointer shadow-2xs"
               >
-                Empty Trash
+                {language === 'tr' ? 'Çöp Sepetini Boşalt' : 'Empty Trash'}
               </button>
             </div>
           )}
@@ -1071,15 +1107,15 @@ export const FinderApp: React.FC = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="text-[11px] font-normal text-slate-400 dark:text-neutral-500 border-b border-black/[0.04] dark:border-white/[0.04]">
-                  <th className="py-2 pr-4 font-normal">Name</th>
+                  <th className="py-2 pr-4 font-normal">{language === 'tr' ? 'Ad' : 'Name'}</th>
                   <th className="hidden sm:table-cell py-2 px-3 border-l border-neutral-200/70 dark:border-neutral-700/60 font-normal w-48">
-                    Date Modified
+                    {language === 'tr' ? 'Değiştirilme Tarihi' : 'Date Modified'}
                   </th>
                   <th className="hidden sm:table-cell py-2 px-3 border-l border-neutral-200/70 dark:border-neutral-700/60 font-normal w-28">
-                    Size
+                    {language === 'tr' ? 'Boyut' : 'Size'}
                   </th>
                   <th className="hidden sm:table-cell py-2 pl-3 border-l border-neutral-200/70 dark:border-neutral-700/60 font-normal w-40">
-                    Kind
+                    {language === 'tr' ? 'Tür' : 'Kind'}
                   </th>
                 </tr>
               </thead>

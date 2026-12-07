@@ -55,7 +55,7 @@ export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
         ))}
       </div>
 
-      {/* Bottom Row: Action pill & Duck footprints */}
+      {/* Bottom Row: Action pill & Sonic emblem */}
       <div className="flex items-center justify-between pt-2 border-t border-neutral-800/15">
         <button
           type="button"
@@ -70,23 +70,17 @@ export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
           <ArrowUpRight className="w-2.5 h-2.5" />
         </button>
 
-        {/* Cute Duck Footprints SVG */}
-        <div className="flex items-center gap-1 opacity-70" title="Duck footprints">
-          <svg
-            className="w-4 h-4 text-neutral-800 rotate-12"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            {/* Left toe */}
-            <path d="M7 6 C6.5 4, 5.5 3, 5 3 C4.5 3, 4 4.5, 5.5 8 L10 14 C10 14, 8 18, 9 20 C10 22, 12 21, 12 19 L12 15 C13 15, 14 18, 15 20 C16 21, 18 20, 17 18 L14 14 L18.5 8 C20 4.5, 19.5 3, 19 3 C18.5 3, 17.5 4, 17 6 L13 13 L11 13 Z" />
-          </svg>
-          <svg
-            className="w-3.5 h-3.5 text-neutral-800 -rotate-12 translate-y-0.5"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-          >
-            <path d="M7 6 C6.5 4, 5.5 3, 5 3 C4.5 3, 4 4.5, 5.5 8 L10 14 C10 14, 8 18, 9 20 C10 22, 12 21, 12 19 L12 15 C13 15, 14 18, 15 20 C16 21, 18 20, 17 18 L14 14 L18.5 8 C20 4.5, 19.5 3, 19 3 C18.5 3, 17.5 4, 17 6 L13 13 L11 13 Z" />
-          </svg>
+        {/* Producer Sonic Wave Emblem */}
+        <div
+          className="flex items-end gap-[2px] h-4 opacity-70"
+          aria-hidden="true"
+          title="Hüseyin Korumtaş Studio"
+        >
+          <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
+          <span className="w-[2px] h-3 rounded-full bg-neutral-800" />
+          <span className="w-[2px] h-4 rounded-full bg-neutral-800" />
+          <span className="w-[2px] h-2.5 rounded-full bg-neutral-800" />
+          <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
         </div>
       </div>
     </div>

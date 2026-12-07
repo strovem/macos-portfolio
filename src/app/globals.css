@@ -53,8 +53,8 @@ body {
     linear-gradient(to bottom, var(--pastel-grid-color) 1px, transparent 1px);
 }
 
-/* Signature GucDuck 40px Sky Blue Grid */
-.bg-gucduck-grid {
+/* Signature Studio 40px Sky Blue Grid */
+.bg-studio-grid {
   background-size: 40px 40px;
   background-image: 
     linear-gradient(to right, rgba(255, 255, 255, 0.4) 1px, transparent 1px),

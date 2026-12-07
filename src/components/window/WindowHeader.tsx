@@ -6,6 +6,7 @@ import { TrafficLights } from './TrafficLights';
 import { AppIcon } from '@/components/dock/AppIcon';
 import { AppMetadata } from '@/data/apps';
 import { TilePosition } from '@/types/os';
+import { useSettingsStore } from '@/stores/useSettingsStore';
 
 export interface WindowHeaderProps {
   title: string;
@@ -40,6 +41,7 @@ export function WindowHeader({
   className = '',
   children,
 }: WindowHeaderProps) {
+  const language = useSettingsStore((s) => s.language);
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (isMobile) return;
     // Don't start drag if clicking on interactive controls (traffic lights or custom buttons)
@@ -66,17 +68,19 @@ export function WindowHeader({
           : 'bg-neutral-100/40 dark:bg-neutral-800/40'
       } ${className}`}
     >
-      {/* Left: Traffic Lights */}
+      {/* Left: Traffic Lights (desktop only to avoid duplicate controls on mobile) */}
       <div className="flex items-center min-w-[60px] z-10">
-        <TrafficLights
-          onClose={onClose}
-          onMinimize={onMinimize}
-          onMaximize={onMaximize}
-          isMaximized={isMaximized}
-          isActive={isActive}
-          onTile={onTile}
-          tilePosition={tilePosition}
-        />
+        {!isMobile && (
+          <TrafficLights
+            onClose={onClose}
+            onMinimize={onMinimize}
+            onMaximize={onMaximize}
+            isMaximized={isMaximized}
+            isActive={isActive}
+            onTile={onTile}
+            tilePosition={tilePosition}
+          />
+        )}
       </div>
 
       {/* Center: Window Title and optional icon */}
@@ -109,11 +113,11 @@ export function WindowHeader({
               e.stopPropagation();
               onClose?.();
             }}
-            aria-label="Close window"
+            aria-label={language === 'tr' ? 'Pencereyi kapat' : 'Close window'}
             className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-black/10 dark:bg-white/15 hover:bg-black/20 dark:hover:bg-white/25 active:scale-95 transition-all text-xs font-medium text-slate-800 dark:text-neutral-100 cursor-pointer pointer-events-auto"
           >
             <span>✕</span>
-            <span>Done</span>
+            <span>{language === 'tr' ? 'Kapat' : 'Done'}</span>
           </button>
         )}
       </div>

@@ -933,10 +933,17 @@ export function PowerPointApp() {
                               </p>
                             </div>
                             <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5 text-[10px]">
-                              <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-slate-600 dark:text-neutral-300 font-medium">
-                                {categoryLabels[deck.category]}
-                              </span>
-                              <span className="font-mono text-slate-400 dark:text-neutral-500 tabular-nums">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-slate-600 dark:text-neutral-300 font-medium truncate">
+                                  {categoryLabels[deck.category]}
+                                </span>
+                                {deck.sourceType === 'slides' && (
+                                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20 text-[9px] font-semibold shrink-0">
+                                    {language === 'tr' ? 'Konsept' : 'Concept'}
+                                  </span>
+                                )}
+                              </div>
+                              <span className="font-mono text-slate-400 dark:text-neutral-500 tabular-nums shrink-0">
                                 {deck.date}
                               </span>
                             </div>

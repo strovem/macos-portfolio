@@ -62,8 +62,12 @@ export interface DesktopCardItem {
 export interface ProjectItem {
   id: string;
   title: string;
+  titleTr?: string;
   description: string;
+  descriptionTr?: string;
   category: 'web' | 'mobile' | 'ai' | 'experiments' | 'opensource';
+  discipline?: 'advertising' | 'software' | 'music';
+  relatedTrackId?: string;
   tags: string[];
   image?: string;
   demoUrl?: string;
@@ -73,7 +77,9 @@ export interface ProjectItem {
   icon?: string;
   date?: string;
   highlights?: string[];
+  highlightsTr?: string[];
   role?: string;
+  roleTr?: string;
   stats?: { stars?: number; forks?: number; users?: string };
 }
 

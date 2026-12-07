@@ -5,12 +5,7 @@ import { motion } from 'framer-motion';
 import { DesktopCardItem } from '@/types/os';
 import { useWindowStore } from '@/stores/useWindowStore';
 import { ReadmeSticker } from './widgets/ReadmeSticker';
-import { PolaroidCard } from './widgets/PolaroidCard';
-import { AwardBadge } from './widgets/AwardBadge';
-import { MapWidget } from './widgets/MapWidget';
-import { ProjectPreviewCard } from './widgets/ProjectPreviewCard';
 import { MessageSnippetWidget } from './widgets/MessageSnippetWidget';
-import { MusicDesktopWidget } from './widgets/MusicDesktopWidget';
 import { DesktopFolderItem } from './widgets/DesktopFolderItem';
 import { CatYearWidget } from './widgets/CatYearWidget';
 
@@ -90,18 +85,8 @@ export function DesktopItem({
     switch (item.type) {
       case 'readme':
         return <ReadmeSticker item={item} onOpenApp={handleOpenApp} />;
-      case 'polaroid':
-        return <PolaroidCard item={item} onOpenApp={handleOpenApp} />;
-      case 'award':
-        return <AwardBadge item={item} onOpenApp={handleOpenApp} />;
-      case 'map':
-        return <MapWidget item={item} onOpenApp={handleOpenApp} />;
-      case 'project':
-        return <ProjectPreviewCard item={item} onOpenApp={handleOpenApp} />;
       case 'message':
         return <MessageSnippetWidget item={item} onOpenApp={handleOpenApp} />;
-      case 'music':
-        return <MusicDesktopWidget item={item} onOpenApp={handleOpenApp} />;
       case 'folder':
         return <DesktopFolderItem item={item} onOpenApp={handleOpenApp} isMobile={isMobile} />;
       case 'numerology':

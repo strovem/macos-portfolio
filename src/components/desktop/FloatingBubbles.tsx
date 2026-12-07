@@ -203,6 +203,7 @@ export const FloatingBubbles: React.FC = () => {
 
   // Real-time Audio-Reactive Kick, Tempo & Spectrum Modulation (60 FPS CSS custom properties)
   useEffect(() => {
+    const containerEl = containerRef.current;
     const resetVars = (target: HTMLDivElement | null) => {
       if (!target) return;
       target.style.setProperty('--audio-kick', '0');
@@ -217,7 +218,7 @@ export const FloatingBubbles: React.FC = () => {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (!isPlaying || !audioReactiveAmbience || !isTabVisible || reducedMotion) {
-      resetVars(containerRef.current);
+      resetVars(containerEl);
       return;
     }
 
@@ -243,7 +244,7 @@ export const FloatingBubbles: React.FC = () => {
     animId = requestAnimationFrame(update);
     return () => {
       if (animId !== null) cancelAnimationFrame(animId);
-      resetVars(containerRef.current);
+      resetVars(containerEl);
     };
   }, [isPlaying, audioReactiveAmbience, isTabVisible, bpm]);
 

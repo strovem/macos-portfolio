@@ -1,96 +1,84 @@
 import { ExperienceItem } from '@/types/os';
 
-export const EXPERIENCE: ExperienceItem[] = [
+export interface BilingualExperienceItem extends ExperienceItem {
+  roleTr: string;
+  companyTr: string;
+  periodTr: string;
+  descriptionTr: string;
+  achievementsTr: string[];
+}
+
+export const EXPERIENCE: BilingualExperienceItem[] = [
   {
-    id: 'exp-creative-producer',
-    role: 'Lead Creative Producer & Audio Director',
-    company: 'Hüseyin Korumtaş Studio / Independent',
-    period: '2023 — Present',
-    location: 'Istanbul, TR / Remote',
+    id: 'exp-advertising-production',
+    role: 'Advertising & Creative Production',
+    roleTr: 'Reklamcılık & Yaratıcı Yapım',
+    company: 'Hüseyin Korumtaş Studio',
+    companyTr: 'Hüseyin Korumtaş Studio',
+    period: 'Active Practice',
+    periodTr: 'Aktif Çalışma Alanı',
+    location: 'Türkiye / Remote',
     description:
-      'Directing end-to-end creative production, commercial advertising jingles, electronic club releases, and multi-sensory interactive experiences.',
+      'Developing commercial sonic identities, brand jingles, campaign narratives, and multi-channel launch direction for tech and consumer brands.',
+    descriptionTr:
+      'Teknoloji ve tüketici markaları için ticari jingle, işitsel marka kimliği, kampanya anlatımı ve çok kanallı lansman kurgusu geliştiriyorum.',
     achievements: [
-      'Composed the official cinematic jingle and sound branding for the Casper Excalibur performance computing campaign.',
-      'Directed arrangement, mixing, and analog mastering for high-energy dancefloor records including Tech House ("I AM A LOVER") and Dark Electro.',
-      'Architected the tactile macOS portfolio web operating system merging creative direction with modern browser audio technology.',
+      'Composed and produced the commercial jingle and mnemonic sonic signature for Casper Excalibur.',
+      'Structured campaign presentation decks and audiovisual rhythm direction uniting sound, copy, and screen presence.',
     ],
-    technologies: ['Ableton Live 12', 'Logic Pro 11', 'Analog Synths', 'Sound Branding', 'Creative Direction'],
+    achievementsTr: [
+      'Casper Excalibur için ticari kampanya jingle’ı ve 3 saniyelik akılda kalıcı işitsel marka imzasını besteledim ve ürettim.',
+      'Ses, metin ve görsel ritmi birleştiren lansman sunumları ve çok kanallı kampanya kurguları hazırladım.',
+    ],
+    technologies: ['Commercial Jingle', 'Sonic Branding', 'Campaign Direction', 'Broadcast Loudness'],
     type: 'work',
   },
   {
-    id: 'exp-sound-producer',
-    role: 'Senior Music Producer & Sound Designer',
-    company: 'Sonic Lab Productions',
-    period: '2021 — 2023',
-    location: 'Istanbul, TR',
+    id: 'exp-software-web',
+    role: 'Software & Interactive Web Experiences',
+    roleTr: 'Yazılım & Etkileşimli Web Deneyimleri',
+    company: 'Hüseyin Korumtaş Studio',
+    companyTr: 'Hüseyin Korumtaş Studio',
+    period: 'Active Practice',
+    periodTr: 'Aktif Çalışma Alanı',
+    location: 'korumtas.com / GitHub (@strovem)',
     description:
-      'Original music composition, bespoke sound design, analog hardware summing, and vocal production for commercial brands and independent artists.',
+      'Engineering tactile web applications, browser-native audio engines, and custom interactive interfaces using Next.js, TypeScript, and the Web Audio API.',
+    descriptionTr:
+      'Next.js, TypeScript ve Web Audio API kullanarak dokunsal web uygulamaları, tarayıcı tabanlı ses motorları ve etkileşimli arayüzler geliştiriyorum.',
     achievements: [
-      'Pioneered the hybrid "Ethnic Garage" production fusing Middle Eastern acoustic instruments with 2-step UK Garage syncopated grooves.',
-      'Delivered cinematic mixes, foley tracks, and spatial reverb environments across national brand campaign videos.',
-      'Established high-fidelity radio/club mastering chains utilizing FabFilter, SSL G-Master Bus, and Manley analog emulations.',
+      'Built korumtas.com as a full macOS-inspired Web OS featuring window tiling, custom FFT beat detection, real-time Tape Warmth DSP, and deep linking.',
+      'Designed responsive desktop and mobile flows with real SMTP + mailto hybrid messaging and automated unit test coverage.',
     ],
-    technologies: ['Mixing & Mastering', 'Foley & Sound Design', 'Synthesizer Patching', 'Vocal Production'],
+    achievementsTr: [
+      'korumtas.com’u pencere yönetimi, özel FFT beat algılama, gerçek zamanlı Tape Warmth DSP ve derin bağlantılarla macOS tarzı bir Web OS olarak geliştirdim.',
+      'Masaüstü ve mobil uyumlu arayüzler, hibrit SMTP + mailto iletişim akışı ve otomatik birim test kapsamı oluşturdum.',
+    ],
+    technologies: ['Next.js 14', 'TypeScript', 'Tailwind CSS', 'Web Audio API', 'Zustand', 'Framer Motion'],
     type: 'work',
   },
   {
-    id: 'exp-media-director',
-    role: 'Creative Media Producer & Director',
-    company: 'Vortex Media Collective',
-    period: '2019 — 2021',
-    location: 'Istanbul, TR',
+    id: 'exp-music-production',
+    role: 'Music Production & Sound Design',
+    roleTr: 'Müzik Prodüksiyonu & Ses Tasarımı',
+    company: 'Hüseyin Korumtaş Studio',
+    companyTr: 'Hüseyin Korumtaş Studio',
+    period: '17 Original Works',
+    periodTr: '17 Özgün Çalışma',
+    location: 'Studio DAW / Analog & Digital',
     description:
-      'Orchestrating visual rhythm, music video productions, stage choreography, and digital launch assets from concept to final cut.',
+      'Composing, arranging, mixing, and mastering original electronic tracks across Tech House, Bass House, UK Garage, Psytrance, Trap, Synthwave, Lo-Fi, and Drum & Bass.',
+    descriptionTr:
+      'Tech House, Bass House, UK Garage, Psytrance, Trap, Synthwave, Lo-Fi ve Drum & Bass türlerinde özgün elektronik parçalar besteliyor, miks ve mastering süreçlerini yürütüyorum.',
     achievements: [
-      'Produced high-tempo visual edits with millimeter-precise rhythmic audio synchronization across digital launch campaigns.',
-      'Directed studio camera setups, lighting rigs, and cinematic color grading pipelines in DaVinci Resolve.',
-      'Developed creative treatments, storyboards, and brand identity guidelines for multimedia productions.',
+      'Published a playable 17-track catalog inside Studio & Finder including "Tech House — I AM A LOVER", "Ethnic Garage", "Heard", "Dale Pa Bao", and "Liquid Horizon".',
+      'Blends Middle Eastern acoustic textures with modern club low-end engineering and live-ready mastering chains.',
     ],
-    technologies: ['DaVinci Resolve', 'Video Production', 'Visual Rhythm', 'Storyboarding'],
-    type: 'work',
-  },
-  {
-    id: 'edu-sound',
-    role: 'Audio Engineering & Music Technologies',
-    company: 'Advanced Audio Academy & Studio Masterclasses',
-    period: '2018 — 2022',
-    location: 'Istanbul, TR',
-    description:
-      'In-depth specialization in acoustic principles, psychoacoustics, analog circuit modeling, multitrack recording, and digital signal processing (DSP).',
-    achievements: [
-      'Advanced certification in subtractive, FM, and wavetable sound synthesis across analog hardware (Moog Sub 37, Roland TB-303, Juno-60).',
-      'Practical thesis on low-end phase correlation, stereo imaging, and spatial acoustic resonance.',
+    achievementsTr: [
+      'Studio ve Finder içinde dinlenebilir 17 parçalık katalog: "Tech House — I AM A LOVER", "Ethnic Garage", "Heard", "Dale Pa Bao", "Liquid Horizon" ve daha fazlası.',
+      'Geleneksel akustik tınıları modern kulüp bas mühendisliği ve yüksek netlikte mastering zincirleriyle birleştiriyorum.',
     ],
-    technologies: ['Acoustics', 'Audio DSP', 'Psychoacoustics', 'Analog Electronics'],
-    type: 'education',
-  },
-  {
-    id: 'award-excalibur',
-    role: 'Official Campaign Sound Branding Recognition',
-    company: 'Casper Excalibur Commercial Campaign',
-    period: '2026',
-    location: 'National Broadcast',
-    description:
-      'Original sonic branding and television commercial jingle composed for the Casper Excalibur gaming and performance series.',
-    achievements: [
-      'Generated millions of broadcast and digital impressions with a high-impact 3-second sonic mnemonic and full trailer score.',
-      'Praised for extreme transient clarity, punchy low-end impact, and memorable brand recognition.',
-    ],
-    technologies: ['Commercial Jingle', 'Brand Identity', 'Broadcast Loudness'],
-    type: 'award',
-  },
-  {
-    id: 'award-club-selection',
-    role: 'Electronic Club Master & Dancefloor Hit',
-    company: 'Club Masters & Electronic',
-    period: '2026',
-    location: 'Global',
-    description:
-      'Featured dancefloor selection for "I AM A LOVER" (Tech House) and "Tech House (Club Mix)" across electronic music venues.',
-    achievements: [
-      'Engineered for maximum dancefloor energy, sub-bass articulation, and peak-time momentum.',
-    ],
-    technologies: ['Tech House', 'Bass House', 'Club Mastering'],
+    technologies: ['Ableton Live', 'Logic Pro', 'Synthesis', 'Mixing & Mastering', 'Sound Design'],
     type: 'award',
   },
 ];

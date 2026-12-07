@@ -100,9 +100,12 @@ export function Window({
   const posX = useMotionValue(windowData?.position.x ?? 100);
   const posY = useMotionValue(windowData?.position.y ?? 60);
 
+  const windowPosX = windowData?.position.x;
+  const windowPosY = windowData?.position.y;
+
   // Synchronize motion values when position changes in store or when maximized/mobile toggles
   useEffect(() => {
-    if (!windowData) return;
+    if (windowPosX === undefined || windowPosY === undefined) return;
     if (isMobile) {
       posX.set(0);
       posY.set(0);
@@ -111,10 +114,10 @@ export function Window({
       posX.set(leftOffset);
       posY.set(32);
     } else {
-      posX.set(windowData.position.x);
-      posY.set(windowData.position.y);
+      posX.set(windowPosX);
+      posY.set(windowPosY);
     }
-  }, [isMobile, isMaximized, stageManagerEnabled, isWideDesktop, windowData?.position.x, windowData?.position.y, posX, posY]);
+  }, [isMobile, isMaximized, stageManagerEnabled, isWideDesktop, windowPosX, windowPosY, posX, posY]);
 
   if (!windowData || !windowData.isOpen) {
     return null;

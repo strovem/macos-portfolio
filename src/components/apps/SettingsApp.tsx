@@ -528,10 +528,14 @@ export const SettingsApp: React.FC = () => {
               <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 flex items-center justify-between">
                 <div>
                   <div className="text-xs font-semibold text-slate-900 dark:text-white">
-                    Analog Bant Sıcaklığı (Tape Saturation)
+                    {language === 'tr'
+                      ? 'Analog Bant Sıcaklığı (Web Audio DSP)'
+                      : 'Analog Tape Warmth (Web Audio DSP)'}
                   </div>
                   <div className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5">
-                    Stüdyo ses çıkışına vintage analog manyetik bant karakteri ekler.
+                    {language === 'tr'
+                      ? 'Gerçek zamanlı low-shelf (+3.2 dB) ve 10.5 kHz analog yumuşatma filtresi uygular.'
+                      : 'Applies live low-shelf warmth (+3.2 dB) and gentle 10.5 kHz analog high-frequency rolloff.'}
                   </div>
                 </div>
                 <button
@@ -716,14 +720,14 @@ export const SettingsApp: React.FC = () => {
         {/* Section 5: About This Mac */}
         {activeSection === 'about' && (
           <div className="max-w-xl flex flex-col items-center text-center gap-4 py-4">
-            {/* macOS Sonoma Apple Emulation Logo */}
+            {/* macOS Sequoia Apple Emulation Logo */}
             <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-slate-800 to-black text-white flex items-center justify-center shadow-lg border border-white/10">
               <span className="text-3xl font-bold tracking-tight"></span>
             </div>
 
             <div>
               <h1 className="text-lg font-bold text-slate-900 dark:text-white">
-                macOS Sonoma Web OS
+                macOS Sequoia Web OS
               </h1>
               <p className="text-xs text-slate-500 dark:text-neutral-400 mt-0.5 font-mono">
                 Version 15.2 (Build 24C101 • Next.js 14 Engine)
@@ -755,7 +759,9 @@ export const SettingsApp: React.FC = () => {
             </div>
 
             <p className="text-[11px] text-slate-400 dark:text-neutral-500 max-w-sm">
-              Creative Production & Direction by Hüseyin Korumtaş. &ldquo;Ideas into experiences.&rdquo;
+              {language === 'tr'
+                ? 'Hüseyin Korumtaş Studio — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu. "Ideas into experiences."'
+                : 'Hüseyin Korumtaş Studio — Advertising · Software · Music & Sound Production. "Ideas into experiences."'}
             </p>
           </div>
         )}

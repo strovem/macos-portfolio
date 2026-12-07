@@ -12,6 +12,7 @@ import { SKILL_CATEGORIES } from '@/data/skills';
 import { ORIGINAL_TRACKS } from '@/data/music';
 import { AppId } from '@/types/os';
 import { Sparkles, Terminal as TerminalIcon } from 'lucide-react';
+import { CONTACT_EMAIL, DEFAULT_SITE_URL, SOCIAL_LINKS } from '@/lib/siteConfig';
 
 interface OutputLine {
   id: string;
@@ -157,37 +158,34 @@ export const TerminalApp: React.FC = () => {
         directories: ['Desktop', 'Projects', 'Music'],
         files: {
           'README.md': `# Hüseyin Korumtaş 👋
-Creative Producer — "Ideas into experiences."
+Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu — "Ideas into experiences."
 
-Bridging creative direction, sound design, original music production,
-and spatial digital interfaces.
+• Advertising & Commercial Sonic Branding (Casper Excalibur)
+• Software & Interactive Web OS (Next.js 14, TypeScript, Web Audio FFT)
+• Music Production & Sound Design (${ORIGINAL_TRACKS.length} Original Tracks)
 
-• Ideas into experiences
-• Creative Production & Direction
-• Sound, Tactile Media & Web Spaces
-
-Tip: Run 'open notes' or visit Notes.app to read full creative journal.`,
+Tip: Run 'open notes' or visit Notes.app to read full profile.`,
           'skills.json': JSON.stringify(
             {
-              role: 'Creative Producer & Audio Lead',
+              role: 'Advertising · Software · Music Production',
               domains: {
-                creativeDirection: [
-                  'Concept Development',
-                  'Executive Production',
-                  'Cross-Disciplinary Teams',
+                advertisingAndProduction: [
+                  'Commercial Jingles (Casper Excalibur)',
+                  'Sonic Brand Identity',
+                  'Campaign Direction & Storytelling',
                 ],
-                soundDesign: [
-                  'Web Audio API',
-                  'Ableton Live Suite',
-                  'Spatial Acoustics',
-                  'Synthesis & Mixing',
-                ],
-                frontendEngineering: [
+                softwareEngineering: [
                   'Next.js 14 App Router',
                   'TypeScript',
                   'Tailwind CSS',
-                  'Framer Motion',
-                  'Zustand',
+                  'Web Audio API & FFT DSP',
+                  'Framer Motion & Zustand',
+                ],
+                musicAndSoundDesign: [
+                  'Ableton Live & Logic Pro',
+                  'Analog & Digital Synthesis',
+                  'Mixing & Mastering',
+                  `${ORIGINAL_TRACKS.length} Original Electronic Releases`,
                 ],
               },
             },
@@ -196,10 +194,11 @@ Tip: Run 'open notes' or visit Notes.app to read full creative journal.`,
           ),
           'contact.txt': `Hüseyin Korumtaş — Contact Details
 ----------------------------------
-Email:     korumtashuseyin@gmail.com
-LinkedIn:  linkedin.com/in/hüseyin-korumtaş-05379128a/
-Instagram: @korumtashuseyin
-Portfolio: https://huseyinkorumtas.com
+Email:     ${CONTACT_EMAIL}
+Portfolio: ${DEFAULT_SITE_URL}
+GitHub:    ${SOCIAL_LINKS.github}
+LinkedIn:  ${SOCIAL_LINKS.linkedin}
+Instagram: ${SOCIAL_LINKS.instagram}
 
 Tip: Run 'contact' or 'open messages' to message directly.`,
         },
