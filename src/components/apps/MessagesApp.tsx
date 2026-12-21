@@ -52,7 +52,13 @@ function createInitialThreads(lang: 'tr' | 'en'): ChatThread[] {
         {
           id: 'h1',
           sender: 'huseyin',
-          text: copy.messagesContact.body,
+          text: copy.messagesContact.appMessages[0],
+          time: lang === 'tr' ? 'Şimdi' : 'Now',
+        },
+        {
+          id: 'h2',
+          sender: 'huseyin',
+          text: copy.messagesContact.appMessages[1],
           time: lang === 'tr' ? 'Şimdi' : 'Now',
         },
       ],
@@ -69,7 +75,13 @@ function createInitialThreads(lang: 'tr' | 'en'): ChatThread[] {
         {
           id: 'r1',
           sender: 'huseyin',
-          text: copy.messagesContact.body,
+          text: copy.messagesContact.appMessages[0],
+          time: lang === 'tr' ? 'Şimdi' : 'Now',
+        },
+        {
+          id: 'r2',
+          sender: 'huseyin',
+          text: copy.messagesContact.appMessages[1],
           time: lang === 'tr' ? 'Şimdi' : 'Now',
         },
       ],
@@ -89,11 +101,15 @@ export const MessagesApp: React.FC = () => {
     setThreads((prev) =>
       prev.map((thread) => ({
         ...thread,
-        messages: thread.messages.map((msg) =>
-          msg.id === 'h1' || msg.id === 'r1'
-            ? { ...msg, text: nextCopy.messagesContact.body, time: seedTime }
-            : msg
-        ),
+        messages: thread.messages.map((msg) => {
+          if (msg.id === 'h1' || msg.id === 'r1') {
+            return { ...msg, text: nextCopy.messagesContact.appMessages[0], time: seedTime };
+          }
+          if (msg.id === 'h2' || msg.id === 'r2') {
+            return { ...msg, text: nextCopy.messagesContact.appMessages[1], time: seedTime };
+          }
+          return msg;
+        }),
       }))
     );
   }, [language]);
@@ -437,7 +453,7 @@ export const MessagesApp: React.FC = () => {
                 className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[78%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${
+                  className={`max-w-[80%] px-3.5 py-2.5 rounded-2xl text-xs leading-relaxed whitespace-pre-line ${
                     isUser
                       ? 'bg-[#007AFF] text-white rounded-br-sm shadow-xs'
                       : 'bg-neutral-200/80 dark:bg-neutral-800 text-slate-800 dark:text-neutral-100 rounded-bl-sm border border-black/5 dark:border-white/5'

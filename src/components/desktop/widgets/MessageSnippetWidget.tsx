@@ -17,6 +17,7 @@ export function MessageSnippetWidget({ item, onOpenApp }: MessageSnippetWidgetPr
   const time = t('messageTime');
   const bubbles = [
     { text: t('messageBubble1'), isSender: false },
+    { text: t('messageBubble2'), isSender: false },
   ];
 
   return (

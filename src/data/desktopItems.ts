@@ -24,14 +24,18 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     title: 'Messages',
     subtitle: 'Hüseyin Korumtaş',
     targetAppId: 'messages',
-    defaultPosition: { x: 335, y: 75 },
+    defaultPosition: { x: 390, y: 75 },
     rotation: 1.5,
     metadata: {
       sender: 'Hüseyin Korumtaş',
       handle: PORTFOLIO_COPY.tr.shortDisciplines,
       bubbles: [
         {
-          text: PORTFOLIO_COPY.tr.messagesContact.body,
+          text: PORTFOLIO_COPY.tr.messagesContact.desktopCardGreeting,
+          isSender: false,
+        },
+        {
+          text: PORTFOLIO_COPY.tr.messagesContact.desktopCardBody,
           isSender: false,
         },
       ],
@@ -43,7 +47,7 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     title: PORTFOLIO_COPY.tr.music.title,
     subtitle: `${TRACK_COUNT} items`,
     targetAppId: 'finder',
-    defaultPosition: { x: 660, y: 65 },
+    defaultPosition: { x: 705, y: 65 },
     rotation: 0,
     metadata: {
       tag: 'FOLDER',

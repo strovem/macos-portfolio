@@ -41,8 +41,8 @@ export const EXPERIENCE: BilingualExperienceItem[] = [
     period: '17 Original Works',
     periodTr: '17 Özgün Çalışma',
     location: 'FL Studio / Set & Studio',
-    description: PORTFOLIO_COPY.en.music.body,
-    descriptionTr: PORTFOLIO_COPY.tr.music.body,
+    description: 'Location sound work for film and series alongside original electronic music productions.',
+    descriptionTr: 'Film ve dizi set sesi çalışmaları ile özgün elektronik müzik prodüksiyonları.',
     achievements: [
       PORTFOLIO_COPY.en.finder.projects[2].body,
       'Published a playable 17-track electronic catalog inside Studio & Finder including "Tech House — I AM A LOVER", "Ethnic Garage", "Heard", "Dale Pa Bao", and "Liquid Horizon".',

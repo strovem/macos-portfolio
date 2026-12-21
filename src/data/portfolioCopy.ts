@@ -24,6 +24,7 @@ export interface PortfolioCopyLocale {
   desktopReadme: {
     heading: string;
     body: string;
+    paragraphs: readonly [string, string, string, string];
     projectsAction: string;
     musicAction: string;
     aboutAction: string;
@@ -34,7 +35,6 @@ export interface PortfolioCopyLocale {
   };
   music: {
     title: string;
-    body: string;
     cta: string;
   };
   notesAbout: {
@@ -46,6 +46,9 @@ export interface PortfolioCopyLocale {
   messagesContact: {
     title: string;
     body: string;
+    desktopCardGreeting: string;
+    desktopCardBody: string;
+    appMessages: readonly [string, string];
     cta: string;
     email: string;
   };
@@ -60,8 +63,14 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     brand: 'Hüseyin Korumtaş · korumtas.com',
     shortDisciplines: 'Reklamcılık · Müzik · Yazılım',
     desktopReadme: {
-      heading: 'Merhaba, ben Hüseyin Korumtaş.',
-      body: 'Reklam fikirleri geliştiriyor, elektronik müzik üretiyor ve yapay zekâ destekli yazılım projeleri üzerinde çalışıyorum.',
+      heading: 'Merhaba, ben Hüseyin Korumtaş. 👋',
+      body: 'Reklamcılık, müzik prodüksiyonu ve teknoloji alanlarında çalışmalar yapıyorum.',
+      paragraphs: [
+        'Reklamcılık, müzik prodüksiyonu ve teknoloji alanlarında çalışmalar yapıyorum.',
+        'İnsan davranışlarını anlamak, yaratıcı fikirler geliştirmek ve yeni teknolojilerle neler yapabileceğimi keşfetmek en çok ilgimi çeken konular arasında.',
+        'Bazen bir reklam fikri üzerinde çalışıyor, bazen yeni bir müzik üretiyor, bazen de aklımdaki bir fikri yazılımla hayata geçiriyorum.',
+        'Burası çalışmalarımı ve ilgi alanlarımı bir araya getirdiğim dijital masaüstüm.',
+      ],
       projectsAction: 'Projelerimi incele',
       musicAction: 'Müziklerimi dinle',
       aboutAction: 'Hakkımda',
@@ -118,7 +127,6 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     },
     music: {
       title: 'Müziklerim',
-      body: 'Pandemi döneminde FL Studio ile müzik üretmeye başladım. Hip hop ve trap’ten house ve dubstep’e uzanan denemelerim beni elektronik müziğe yöneltti. Şu sıralar akustik enstrümanları elektronik altyapılarla nasıl bir araya getirebileceğimi merak ediyorum.',
       cta: 'Parçaları dinle',
     },
     notesAbout: {
@@ -133,7 +141,14 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     },
     messagesContact: {
       title: 'İletişim',
-      body: 'Birlikte çalışmak istediğin bir proje varsa bana kısaca fikrinden bahsedebilirsin.',
+      body: 'Yeni projelere, yaratıcı fikirlere ve iş birliklerine her zaman açığım. Birlikte çalışabileceğimizi düşünüyorsan veya sadece tanışmak istiyorsan bana buradan ulaşabilirsin.',
+      desktopCardGreeting: 'Merhaba! 👋',
+      desktopCardBody:
+        'Yeni projelere, yaratıcı fikirlere ve iş birliklerine her zaman açığım. Birlikte çalışabileceğimizi düşünüyorsan veya sadece tanışmak istiyorsan bana buradan ulaşabilirsin.',
+      appMessages: [
+        'Merhaba, hoş geldin!\n\nReklam ve iletişim projeleri, müzik prodüksiyonu, ses tasarımı veya teknoloji odaklı çalışmalar hakkında benimle iletişime geçebilirsin.',
+        'Aklında henüz şekillenmemiş bir fikir varsa onu da konuşabiliriz. Farklı bakış açılarını ve yeni insanlarla tanışmayı seviyorum.\n\nMesajını bırakman yeterli. En kısa sürede sana geri dönüş yapacağım. 👋',
+      ],
       cta: 'Bana yaz',
       email: CONTACT_EMAIL,
     },
@@ -147,8 +162,14 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     brand: 'Hüseyin Korumtaş · korumtas.com',
     shortDisciplines: 'Advertising · Music · Software',
     desktopReadme: {
-      heading: 'Hi, I’m Hüseyin Korumtaş.',
-      body: 'I develop ideas for ad campaigns, produce electronic music and build software that uses AI.',
+      heading: 'Hi, I’m Hüseyin Korumtaş. 👋',
+      body: 'I work across advertising, music production, and technology.',
+      paragraphs: [
+        'I work across advertising, music production, and technology.',
+        'Understanding human behaviour, developing creative ideas, and exploring what I can build with new technologies are among the things that interest me most.',
+        'Sometimes I’m working on an ad idea, sometimes producing new music, and sometimes bringing an idea to life through software.',
+        'This is my digital desktop where I bring my projects and interests together.',
+      ],
       projectsAction: 'View my projects',
       musicAction: 'Listen to my music',
       aboutAction: 'About me',
@@ -205,7 +226,6 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     },
     music: {
       title: 'My music',
-      body: 'I started producing music in FL Studio during the pandemic. I tried everything from hip hop and trap to house and dubstep before settling into electronic music. Lately, I’ve been curious about how acoustic instruments might fit into my electronic tracks.',
       cta: 'Listen to the tracks',
     },
     notesAbout: {
@@ -220,7 +240,14 @@ export const PORTFOLIO_COPY: Record<CopyLanguage, PortfolioCopyLocale> = {
     },
     messagesContact: {
       title: 'Contact',
-      body: 'Have a project in mind? Send me a few lines about what you’d like to work on together.',
+      body: 'I’m always open to new projects, creative ideas, and collaborations. If you think we could work together or just want to say hello, you can reach me right here.',
+      desktopCardGreeting: 'Hi! 👋',
+      desktopCardBody:
+        'I’m always open to new projects, creative ideas, and collaborations. If you think we could work together or just want to say hello, you can reach me right here.',
+      appMessages: [
+        'Hello, welcome!\n\nYou can get in touch with me about advertising and communications projects, music production, sound design, or technology-focused work.',
+        'Even if you have an idea that isn’t fully shaped yet, we can talk it through. I enjoy different perspectives and meeting new people.\n\nJust leave your message here. I’ll get back to you as soon as possible. 👋',
+      ],
       cta: 'Get in touch',
       email: CONTACT_EMAIL,
     },

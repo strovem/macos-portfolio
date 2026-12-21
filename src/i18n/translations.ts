@@ -113,7 +113,8 @@ export const TRANSLATIONS = {
     messageSender: 'Hüseyin Korumtaş',
     messageHandle: PORTFOLIO_COPY.tr.shortDisciplines,
     messageTime: 'Az önce',
-    messageBubble1: PORTFOLIO_COPY.tr.messagesContact.body,
+    messageBubble1: PORTFOLIO_COPY.tr.messagesContact.desktopCardGreeting,
+    messageBubble2: PORTFOLIO_COPY.tr.messagesContact.desktopCardBody,
     messageDelivered: PORTFOLIO_COPY.tr.messagesContact.email,
     messageCta: PORTFOLIO_COPY.tr.messagesContact.cta,
 
@@ -271,7 +272,8 @@ export const TRANSLATIONS = {
     messageSender: 'Hüseyin Korumtaş',
     messageHandle: PORTFOLIO_COPY.en.shortDisciplines,
     messageTime: 'Just now',
-    messageBubble1: PORTFOLIO_COPY.en.messagesContact.body,
+    messageBubble1: PORTFOLIO_COPY.en.messagesContact.desktopCardGreeting,
+    messageBubble2: PORTFOLIO_COPY.en.messagesContact.desktopCardBody,
     messageDelivered: PORTFOLIO_COPY.en.messagesContact.email,
     messageCta: PORTFOLIO_COPY.en.messagesContact.cta,
 

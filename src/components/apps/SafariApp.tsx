@@ -13,7 +13,7 @@ import {
   Sparkles,
   Github,
 } from 'lucide-react';
-import { PROJECTS } from '@/data/projects';
+import { getSafariShowcase } from '@/data/safariShowcase';
 import { ORIGINAL_TRACKS } from '@/data/music';
 import { getPortfolioCopy, splitTextWithItalicTerms } from '@/data/portfolioCopy';
 import { useAudioStore } from '@/stores/useAudioStore';
@@ -122,7 +122,8 @@ export const SafariApp: React.FC = () => {
     handleNavigate(target);
   };
 
-  const filteredProjects = PROJECTS.filter((p) => {
+  const showcase = getSafariShowcase(language, copy.finder, SOCIAL_LINKS.github);
+  const filteredProjects = showcase.projects.filter((p) => {
     if (categoryFilter === 'all') return true;
     return p.discipline === categoryFilter;
   });
@@ -212,22 +213,22 @@ export const SafariApp: React.FC = () => {
         {activeTab === 'showcase' ? (
           <div className="max-w-4xl mx-auto flex flex-col gap-6">
             {/* Header Hero */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-black/5 dark:border-white/5">
+            <div className="flex flex-col gap-4 pb-4 border-b border-black/5 dark:border-white/5">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 text-[10px] font-semibold uppercase tracking-wider mb-2">
                   <Sparkles className="w-3 h-3" />
                   <span>{copy.shortDisciplines}</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                  {copy.finder.selectedProjectsTitle}
+                  {showcase.title}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                  {copy.desktopReadme.body}
+                  {showcase.intro}
                 </p>
               </div>
 
               {/* 3-Discipline Category Filter Pills */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-medium self-start sm:self-auto overflow-x-auto no-scrollbar max-w-full shrink-0">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-black/5 dark:bg-white/10 text-xs font-medium self-start overflow-x-auto no-scrollbar max-w-full shrink-0">
                 <button
                   type="button"
                   onClick={() => setCategoryFilter('all')}
@@ -237,7 +238,7 @@ export const SafariApp: React.FC = () => {
                       : 'text-slate-600 dark:text-neutral-400 hover:text-slate-900'
                   }`}
                 >
-                  {isTr ? `Tümü (${PROJECTS.length})` : `All (${PROJECTS.length})`}
+                  {isTr ? `Tümü (${showcase.projects.length})` : `All (${showcase.projects.length})`}
                 </button>
                 <button
                   type="button"
@@ -286,16 +287,12 @@ export const SafariApp: React.FC = () => {
                   matchingTrack && isPlaying && currentTrack?.id === matchingTrack.id
                 );
 
-                const title = isTr && project.titleTr ? project.titleTr : project.title;
-                const description =
-                  isTr && project.descriptionTr ? project.descriptionTr : project.description;
-                const role = isTr && project.roleTr ? project.roleTr : project.role;
-                const highlights =
-                  isTr && project.highlightsTr ? project.highlightsTr : project.highlights;
+                const { title, description, role } = project;
 
                 return (
                   <div
                     key={project.id}
+                    lang={language}
                     className="p-5 rounded-2xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 hover:bg-white dark:hover:bg-neutral-800 transition-all flex flex-col justify-between group shadow-xs hover:shadow-md"
                   >
                     <div>
@@ -323,40 +320,39 @@ export const SafariApp: React.FC = () => {
                           )
                         )}
                       </p>
-
-                      {highlights && highlights.length > 0 && (
-                        <div className="mt-3.5 space-y-1.5 pt-3 border-t border-black/5 dark:border-white/5">
-                          {highlights.map((h, i) => (
-                            <div
-                              key={i}
-                              className="flex items-start gap-1.5 text-[11px] text-slate-600 dark:text-neutral-400 leading-normal"
-                            >
-                              <span className="text-cyan-500 font-bold shrink-0">✓</span>
-                              <span>{h}</span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </div>
 
-                    {/* Bottom Action: Audio Preview OR Live/GitHub Link */}
-                    <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 flex items-center justify-between gap-2">
+                    <div className="mt-4 pt-3 border-t border-black/5 dark:border-white/5 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {project.tags.slice(0, 3).map((tag) => (
+                        {project.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="text-[9px] font-mono px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-slate-600 dark:text-neutral-400"
+                            className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-slate-600 dark:text-neutral-400"
                           >
                             {tag}
                           </span>
                         ))}
                       </div>
 
+                      {project.links?.map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-semibold text-blue-700 dark:text-blue-300 hover:underline py-1.5"
+                        >
+                          {link.label}
+                        </a>
+                      ))}
                       {matchingTrack ? (
                         <button
                           type="button"
+                          aria-label={title + (isCurrentPlaying
+                            ? (isTr ? ' · Duraklat' : ' · Pause')
+                            : (isTr ? ' · Dinle' : ' · Listen'))}
                           onClick={() => {
-                            if (isCurrentPlaying) {
+                            if (currentTrack?.id === matchingTrack.id) {
                               togglePlay();
                             } else {
                               playTrack(matchingTrack);
@@ -371,12 +367,12 @@ export const SafariApp: React.FC = () => {
                           {isCurrentPlaying ? (
                             <>
                               <Pause className="w-3 h-3 fill-current" />
-                              <span>{isTr ? 'Çalıyor' : 'Playing'}</span>
+                              <span>{isTr ? 'Duraklat' : 'Pause'}</span>
                             </>
                           ) : (
                             <>
                               <Play className="w-3 h-3 fill-current ml-0.5" />
-                              <span>{isTr ? 'Dinle' : 'Preview'}</span>
+                              <span>{isTr ? 'Dinle' : 'Listen'}</span>
                             </>
                           )}
                         </button>

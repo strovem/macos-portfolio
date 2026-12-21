@@ -5,6 +5,7 @@ import { DesktopCardItem } from '@/types/os';
 import { FileText, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { useWindowStore } from '@/stores/useWindowStore';
+import { getPortfolioCopy } from '@/data/portfolioCopy';
 
 interface ReadmeStickerProps {
   item: DesktopCardItem;
@@ -12,12 +13,13 @@ interface ReadmeStickerProps {
 }
 
 export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
+  const copy = getPortfolioCopy(language);
   const openWindow = useWindowStore((state) => state.openWindow);
   const openFinderToSection = useWindowStore((state) => state.openFinderToSection);
 
   return (
-    <div className="relative w-full max-w-[310px] sm:w-[272px] p-4 rounded-sm font-mono text-neutral-800 bg-[#FEF08A] dark:bg-[#FDE047] border border-yellow-300/80 shadow-xl select-none transition-shadow hover:shadow-2xl">
+    <div className="relative w-full max-w-[330px] sm:w-[320px] p-4 rounded-sm font-mono text-neutral-800 bg-[#FEF08A] dark:bg-[#FDE047] border border-yellow-300/80 shadow-xl select-none transition-shadow hover:shadow-2xl">
       {/* Scotch Tape / Pin at top center */}
       <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-14 h-5 bg-white/60 dark:bg-white/40 backdrop-blur-sm border border-white/50 shadow-sm rotate-[-1deg] rounded-[1px] pointer-events-none" />
 
@@ -35,14 +37,16 @@ export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
       </div>
 
       {/* Greeting / Heading */}
-      <div className="text-xs font-bold text-neutral-900 mb-1.5 leading-snug">
-        {t('readmeSubtitle')}
+      <div className="text-xs font-bold text-neutral-900 mb-2 leading-snug">
+        {copy.desktopReadme.heading}
       </div>
 
       {/* Main Content */}
-      <p className="text-[11px] leading-relaxed text-neutral-800 mb-3">
-        {t('readmeContent')}
-      </p>
+      <div className="space-y-1.5 text-[11px] leading-[1.45] text-neutral-800 mb-3">
+        {copy.desktopReadme.paragraphs.map((paragraph, idx) => (
+          <p key={idx}>{paragraph}</p>
+        ))}
+      </div>
 
       {/* Bottom Row: Primary CTA, secondary links & sonic emblem */}
       <div className="pt-2.5 border-t border-neutral-800/15 flex flex-col gap-2">

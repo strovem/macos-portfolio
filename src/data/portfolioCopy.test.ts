@@ -27,8 +27,14 @@ test('PORTFOLIO_COPY contains no raw markdown formatting or forbidden titles', (
 });
 
 test('PORTFOLIO_COPY preserves Turkish characters and required TR/EN sections', () => {
-  assert.equal(PORTFOLIO_COPY.tr.desktopReadme.heading, 'Merhaba, ben Hüseyin Korumtaş.');
-  assert.equal(PORTFOLIO_COPY.en.desktopReadme.heading, 'Hi, I’m Hüseyin Korumtaş.');
+  assert.equal(PORTFOLIO_COPY.tr.desktopReadme.heading, 'Merhaba, ben Hüseyin Korumtaş. 👋');
+  assert.equal(PORTFOLIO_COPY.en.desktopReadme.heading, 'Hi, I’m Hüseyin Korumtaş. 👋');
+  assert.equal(PORTFOLIO_COPY.tr.desktopReadme.paragraphs.length, 4);
+  assert.equal(PORTFOLIO_COPY.en.desktopReadme.paragraphs.length, 4);
+  assert.notEqual(
+    PORTFOLIO_COPY.tr.messagesContact.desktopCardBody,
+    PORTFOLIO_COPY.tr.messagesContact.appMessages[0]
+  );
   assert.equal(PORTFOLIO_COPY.tr.seo.title, 'Hüseyin Korumtaş | Reklamcılık, müzik ve yazılım');
   assert.equal(PORTFOLIO_COPY.en.seo.title, 'Hüseyin Korumtaş | Advertising, music and software');
   assert.equal(PORTFOLIO_COPY.tr.finder.projects.length, 4);
@@ -46,7 +52,7 @@ test('PORTFOLIO_COPY preserves Turkish characters and required TR/EN sections', 
   assert.equal(PORTFOLIO_COPY.tr.notesAbout.paragraphs.length, 3);
   assert.equal(PORTFOLIO_COPY.en.notesAbout.paragraphs.length, 3);
   assert.ok(PORTFOLIO_COPY.tr.notesAbout.paragraphs[1].includes('hâlini'));
-  assert.ok(PORTFOLIO_COPY.tr.desktopReadme.body.includes('yapay zekâ'));
+  assert.ok(PORTFOLIO_COPY.tr.desktopReadme.paragraphs[3].includes('dijital masaüstüm'));
 });
 
 test('splitTextWithItalicTerms highlights Perde and Eşik without raw asterisks', () => {

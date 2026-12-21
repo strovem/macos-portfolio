@@ -148,7 +148,7 @@ function getLocalizedFinderFiles(language: 'tr' | 'en') {
       kind: isTr ? 'Metin belgesi' : 'Text document',
       isMarkdown: true,
       category: copy.brand,
-      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.body}`,
+      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.paragraphs.join('\n\n')}`,
     },
     {
       id: 'dl-contact',
@@ -181,7 +181,7 @@ function getLocalizedFinderFiles(language: 'tr' | 'en') {
       kind: isTr ? 'Metin belgesi' : 'Text document',
       isMarkdown: true,
       category: copy.brand,
-      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.body}`,
+      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.paragraphs.join('\n\n')}`,
     },
     {
       id: 'dt2',
@@ -202,9 +202,6 @@ function getLocalizedFinderFiles(language: 'tr' | 'en') {
       size: '148 MB',
       kind: 'Application',
       targetAppId: 'studio',
-      category: copy.music.title,
-      tags: ['FL Studio', 'DAW', 'Web Audio'],
-      content: copy.music.body,
     },
     {
       id: 'app-tone-gen',
@@ -1015,28 +1012,6 @@ export const FinderApp: React.FC = () => {
 
         {/* Content Table / Grid */}
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-2 custom-scrollbar">
-          {/* Music Intro Banner */}
-          {activeSection === 'music' && (
-            <div className="mb-3.5 p-3.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-slate-700 dark:text-neutral-300 leading-relaxed max-w-2xl">
-                {copy.music.body}
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isAudioPlaying) {
-                    playTrack(currentTrack || ORIGINAL_TRACKS[0]);
-                  }
-                  openWindow('studio');
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007AFF] hover:bg-blue-600 text-white text-xs font-semibold shrink-0 self-start sm:self-center transition-colors cursor-pointer shadow-xs"
-              >
-                <Play className="w-3 h-3 fill-current" />
-                <span>{copy.music.cta}</span>
-              </button>
-            </div>
-          )}
-
           {/* Trash Section Action Bar */}
           {activeSection === 'trash' && (
             <div className="mb-3.5 p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex items-center justify-between text-xs">
