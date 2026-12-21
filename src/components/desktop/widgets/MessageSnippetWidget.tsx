@@ -17,7 +17,6 @@ export function MessageSnippetWidget({ item, onOpenApp }: MessageSnippetWidgetPr
   const time = t('messageTime');
   const bubbles = [
     { text: t('messageBubble1'), isSender: false },
-    { text: t('messageBubble2'), isSender: false },
   ];
 
   return (
@@ -66,9 +65,9 @@ export function MessageSnippetWidget({ item, onOpenApp }: MessageSnippetWidgetPr
         ))}
       </div>
 
-      {/* Footer / Reply in Messages CTA */}
-      <div className="flex items-center justify-between pt-2 border-t border-black/5 dark:border-white/5">
-        <span className="text-[9px] text-slate-400 dark:text-neutral-500 font-mono">
+      {/* Footer / Contact CTA */}
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-black/5 dark:border-white/5">
+        <span className="text-[9px] text-slate-500 dark:text-neutral-400 font-mono truncate">
           {t('messageDelivered')}
         </span>
         <button
@@ -78,7 +77,7 @@ export function MessageSnippetWidget({ item, onOpenApp }: MessageSnippetWidgetPr
             e.stopPropagation();
             onOpenApp?.();
           }}
-          className="inline-flex items-center gap-1 text-[10px] text-[#007AFF] hover:text-blue-600 dark:hover:text-sky-400 font-semibold cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1 text-[10px] text-[#007AFF] hover:text-blue-600 dark:hover:text-sky-400 font-semibold cursor-pointer transition-colors shrink-0"
         >
           <span>{t('messageCta')}</span>
           <ArrowUpRight className="w-2.5 h-2.5" />

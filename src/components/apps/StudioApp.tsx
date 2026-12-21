@@ -23,6 +23,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { ORIGINAL_TRACKS, MusicTrack } from '@/data/music';
+import { getPortfolioCopy } from '@/data/portfolioCopy';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useWindowStore } from '@/stores/useWindowStore';
 import { useDragStore } from '@/stores/useDragStore';
@@ -172,6 +173,7 @@ export function StudioApp() {
   const openFinderToSection = useWindowStore((state) => state.openFinderToSection);
   const language = useSettingsStore((state) => state.language);
   const isTr = language === 'tr';
+  const copy = getPortfolioCopy(language);
 
   const [activeTab, setActiveTab] = useState<'arrangement' | 'beatpad'>('arrangement');
   const [mobileTab, setMobileTab] = useState<'tracks' | 'waveform'>('tracks');
@@ -529,7 +531,7 @@ export function StudioApp() {
                   mobileTab === 'tracks' ? 'bg-violet-600 text-white shadow-md' : 'bg-white/5 text-neutral-400'
                 }`}
               >
-                Track List ({ORIGINAL_TRACKS.length})
+                {isTr ? `Parçalar (${ORIGINAL_TRACKS.length})` : `Track List (${ORIGINAL_TRACKS.length})`}
               </button>
               <button
                 type="button"
@@ -538,7 +540,7 @@ export function StudioApp() {
                   mobileTab === 'waveform' ? 'bg-violet-600 text-white shadow-md' : 'bg-white/5 text-neutral-400'
                 }`}
               >
-                Waveform & EQ
+                {isTr ? 'Dalga Formu & EQ' : 'Waveform & EQ'}
               </button>
             </div>
           )}
@@ -550,8 +552,25 @@ export function StudioApp() {
             } w-full md:w-72 lg:w-80 bg-[#17171F] border-r border-white/10 flex-col shrink-0 overflow-hidden`}
           >
             <div className="p-2.5 px-3 bg-[#13131A] border-b border-white/5 flex items-center justify-between text-[11px] text-neutral-400 font-mono">
-              <span>TRACK LIST ({ORIGINAL_TRACKS.length})</span>
+              <span>{copy.music.title.toUpperCase()} ({ORIGINAL_TRACKS.length})</span>
               <span>M / S / VOL</span>
+            </div>
+
+            <div className="md:hidden p-3 bg-[#15151E] border-b border-white/10 flex flex-col gap-2">
+              <p className="text-[11px] text-neutral-300 leading-relaxed">{copy.music.body}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isPlaying) {
+                    playTrack(activeTrack);
+                  }
+                  setMobileTab('waveform');
+                }}
+                className="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-[11px] font-semibold transition-colors cursor-pointer"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                <span>{copy.music.cta}</span>
+              </button>
             </div>
 
             <div className="flex-1 overflow-y-auto no-scrollbar p-2 space-y-1.5">
@@ -653,6 +672,32 @@ export function StudioApp() {
                 <span className="text-[10px] text-amber-400 font-mono">
                   {activeTrack.bpm} BPM • {activeTrack.genre}
                 </span>
+              </div>
+
+              {/* Approved Music Intro Banner (Desktop) */}
+              <div className="hidden md:flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#181822] border border-white/10">
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold text-violet-300 mb-0.5">
+                    {copy.music.title}
+                  </div>
+                  <p className="text-xs text-neutral-300 leading-relaxed">
+                    {copy.music.body}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isPlaying) {
+                      togglePlay();
+                    } else {
+                      playTrack(activeTrack);
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer border border-white/10"
+                >
+                  {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                  <span>{isPlaying ? (isTr ? 'Duraklat' : 'Pause') : copy.music.cta}</span>
+                </button>
               </div>
 
               {/* Active Track Hero Header */}

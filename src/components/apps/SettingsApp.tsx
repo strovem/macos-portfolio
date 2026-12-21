@@ -760,8 +760,8 @@ export const SettingsApp: React.FC = () => {
 
             <p className="text-[11px] text-slate-400 dark:text-neutral-500 max-w-sm">
               {language === 'tr'
-                ? 'Hüseyin Korumtaş Studio — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu. "Ideas into experiences."'
-                : 'Hüseyin Korumtaş Studio — Advertising · Software · Music & Sound Production. "Ideas into experiences."'}
+                ? 'Hüseyin Korumtaş · korumtas.com — Reklamcılık, müzik ve yazılım.'
+                : 'Hüseyin Korumtaş · korumtas.com — Advertising, music and software.'}
             </p>
           </div>
         )}

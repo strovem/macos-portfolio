@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --test src/lib/audioBeatDetector.test.ts src/lib/siteConfig.test.ts src/lib/contactMail.test.ts src/lib/studioHelpers.test.ts"
+    "test": "node --test src/lib/audioBeatDetector.test.ts src/lib/siteConfig.test.ts src/lib/contactMail.test.ts src/lib/studioHelpers.test.ts src/data/portfolioCopy.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

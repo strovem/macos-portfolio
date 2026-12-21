@@ -1,5 +1,6 @@
 import { DesktopCardItem } from '@/types/os';
 import { ORIGINAL_TRACKS } from '@/data/music';
+import { PORTFOLIO_COPY } from '@/data/portfolioCopy';
 
 const TRACK_COUNT = ORIGINAL_TRACKS.length;
 
@@ -8,19 +9,13 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     id: 'readme',
     type: 'readme',
     title: 'README.md',
-    subtitle: 'Hüseyin Korumtaş 👋',
-    content:
-      'Reklamcılık, yazılım ve müzik prodüksiyonu kesişiminde marka jingle’ları, etkileşimli web deneyimleri ve özgün ses dünyaları üretiyorum.',
+    subtitle: PORTFOLIO_COPY.tr.desktopReadme.heading,
+    content: PORTFOLIO_COPY.tr.desktopReadme.body,
     targetAppId: 'notes',
     defaultPosition: { x: 50, y: 70 },
     rotation: -1.5,
     metadata: {
       author: 'Hüseyin Korumtaş',
-      lines: [
-        '📣 Reklamcılık & Yaratıcı Yapım',
-        '💻 Yazılım & Etkileşimli Web',
-        '🎵 Müzik Prodüksiyonu & Ses Tasarımı',
-      ],
     },
   },
   {
@@ -29,18 +24,14 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
     title: 'Messages',
     subtitle: 'Hüseyin Korumtaş',
     targetAppId: 'messages',
-    defaultPosition: { x: 330, y: 75 },
+    defaultPosition: { x: 335, y: 75 },
     rotation: 1.5,
     metadata: {
       sender: 'Hüseyin Korumtaş',
-      handle: 'Reklam · Yazılım · Prodüksiyon',
+      handle: PORTFOLIO_COPY.tr.shortDisciplines,
       bubbles: [
         {
-          text: 'Merhaba! Yaratıcı çalışma alanıma hoş geldin. 👋\nReklam müziği, jingle, yazılım veya ses prodüksiyonu için doğrudan yazabilirsin.',
-          isSender: false,
-        },
-        {
-          text: 'Mesajlar doğrudan korumtashuseyin@gmail.com adresime iletilir veya tek tıkla e-posta taslağı açar.',
+          text: PORTFOLIO_COPY.tr.messagesContact.body,
           isSender: false,
         },
       ],
@@ -49,7 +40,7 @@ export const DESKTOP_ITEMS: DesktopCardItem[] = [
   {
     id: 'my-musics-folder',
     type: 'folder',
-    title: 'My Music',
+    title: PORTFOLIO_COPY.tr.music.title,
     subtitle: `${TRACK_COUNT} items`,
     targetAppId: 'finder',
     defaultPosition: { x: 660, y: 65 },

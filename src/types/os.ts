@@ -65,6 +65,7 @@ export interface ProjectItem {
   titleTr?: string;
   description: string;
   descriptionTr?: string;
+  italicTerms?: readonly string[];
   category: 'web' | 'mobile' | 'ai' | 'experiments' | 'opensource';
   discipline?: 'advertising' | 'software' | 'music';
   relatedTrackId?: string;

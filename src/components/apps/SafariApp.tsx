@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PROJECTS } from '@/data/projects';
 import { ORIGINAL_TRACKS } from '@/data/music';
+import { getPortfolioCopy, splitTextWithItalicTerms } from '@/data/portfolioCopy';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { getSiteUrl, SOCIAL_LINKS } from '@/lib/siteConfig';
@@ -77,6 +78,7 @@ export const SafariApp: React.FC = () => {
   const togglePlay = useAudioStore((s) => s.togglePlay);
   const language = useSettingsStore((s) => s.language);
   const isTr = language === 'tr';
+  const copy = getPortfolioCopy(language);
 
   const navTimerRef = React.useRef<NodeJS.Timeout | null>(null);
 
@@ -214,19 +216,13 @@ export const SafariApp: React.FC = () => {
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 text-[10px] font-semibold uppercase tracking-wider mb-2">
                   <Sparkles className="w-3 h-3" />
-                  <span>
-                    {isTr
-                      ? 'Reklamcılık · Yazılım · Müzik Prodüksiyonu'
-                      : 'Advertising · Software · Music Production'}
-                  </span>
+                  <span>{copy.shortDisciplines}</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-                  {isTr ? 'Seçilmiş Çalışmalar & Vakalar' : 'Selected Works & Case Studies'}
+                  {copy.finder.selectedProjectsTitle}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                  {isTr
-                    ? 'Marka jingle’ları, etkileşimli web mimarisi ve 17 özgün müzik prodüksiyonu.'
-                    : 'Commercial jingles, interactive web engineering, and 17 original music productions.'}
+                  {copy.desktopReadme.body}
                 </p>
               </div>
 
@@ -317,7 +313,15 @@ export const SafariApp: React.FC = () => {
                         {title}
                       </h3>
                       <p className="text-xs text-slate-600 dark:text-neutral-300 mt-2 leading-relaxed">
-                        {description}
+                        {splitTextWithItalicTerms(description, project.italicTerms).map((segment, idx) =>
+                          segment.italic ? (
+                            <em key={idx} className="italic">
+                              {segment.text}
+                            </em>
+                          ) : (
+                            <React.Fragment key={idx}>{segment.text}</React.Fragment>
+                          )
+                        )}
                       </p>
 
                       {highlights && highlights.length > 0 && (
@@ -343,7 +347,7 @@ export const SafariApp: React.FC = () => {
                             key={tag}
                             className="text-[9px] font-mono px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 text-slate-600 dark:text-neutral-400"
                           >
-                            #{tag}
+                            {tag}
                           </span>
                         ))}
                       </div>

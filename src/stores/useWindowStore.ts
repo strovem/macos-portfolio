@@ -219,7 +219,7 @@ export const useWindowStore = create<WindowStoreState>((set, get) => ({
   windows: DEFAULT_WINDOWS,
   activeWindowId: null,
   maxZIndex: 20,
-  finderSection: 'documents',
+  finderSection: 'desktop',
   activePresentationSlug: null,
   stageWindowIds: [],
   isDesktopPeeked: false,
@@ -292,6 +292,7 @@ export const useWindowStore = create<WindowStoreState>((set, get) => ({
       },
       activeWindowId: id,
       maxZIndex: newMaxZ,
+      ...(id === 'finder' && !target.isOpen ? { finderSection: 'desktop' as FinderSection } : {}),
       ...(stageManagerEnabled ? { stageWindowIds: [id], isDesktopPeeked: false } : {}),
     });
   },

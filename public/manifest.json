@@ -1,7 +1,7 @@
 {
-  "name": "Hüseyin Korumtaş Studio — Reklam · Yazılım · Müzik",
-  "short_name": "Korumtaş OS",
-  "description": "Reklamcılık, yazılım ve müzik prodüksiyonu kesişiminde Hüseyin Korumtaş'ın etkileşimli macOS Web OS portfolyosu (korumtas.com).",
+  "name": "Hüseyin Korumtaş | Reklamcılık, müzik ve yazılım",
+  "short_name": "korumtas.com",
+  "description": "Hüseyin Korumtaş’ın reklam projelerini, set sesi çalışmalarını ve yazılım projelerini incele, elektronik müziklerini dinle.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0B132B",

@@ -13,6 +13,7 @@ import { ORIGINAL_TRACKS } from '@/data/music';
 import { AppId } from '@/types/os';
 import { Sparkles, Terminal as TerminalIcon } from 'lucide-react';
 import { CONTACT_EMAIL, DEFAULT_SITE_URL, SOCIAL_LINKS } from '@/lib/siteConfig';
+import { PORTFOLIO_COPY } from '@/data/portfolioCopy';
 
 interface OutputLine {
   id: string;
@@ -157,35 +158,31 @@ export const TerminalApp: React.FC = () => {
       '~': {
         directories: ['Desktop', 'Projects', 'Music'],
         files: {
-          'README.md': `# Hüseyin Korumtaş 👋
-Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu — "Ideas into experiences."
+          'README.md': `${PORTFOLIO_COPY[language].desktopReadme.heading}
+${PORTFOLIO_COPY[language].desktopReadme.body}
 
-• Advertising & Commercial Sonic Branding (Casper Excalibur)
-• Software & Interactive Web OS (Next.js 14, TypeScript, Web Audio FFT)
-• Music Production & Sound Design (${ORIGINAL_TRACKS.length} Original Tracks)
+• ${PORTFOLIO_COPY[language].finder.projects[0].title}
+• ${PORTFOLIO_COPY[language].finder.projects[1].title}
+• ${PORTFOLIO_COPY[language].finder.projects[2].title}
+• ${PORTFOLIO_COPY[language].music.title} (${ORIGINAL_TRACKS.length})
 
-Tip: Run 'open notes' or visit Notes.app to read full profile.`,
+Tip: Run 'open notes' or 'open finder' to explore.`,
           'skills.json': JSON.stringify(
             {
-              role: 'Advertising · Software · Music Production',
+              focus: PORTFOLIO_COPY[language].shortDisciplines,
               domains: {
-                advertisingAndProduction: [
-                  'Commercial Jingles (Casper Excalibur)',
-                  'Sonic Brand Identity',
-                  'Campaign Direction & Storytelling',
+                advertising: [
+                  'Uğur · Brand repositioning (Graduation project)',
+                  'Casper Excalibur (Commercial jingle)',
                 ],
-                softwareEngineering: [
-                  'Next.js 14 App Router',
-                  'TypeScript',
-                  'Tailwind CSS',
-                  'Web Audio API & FFT DSP',
-                  'Framer Motion & Zustand',
+                musicAndSound: [
+                  'FL Studio & Electronic Music',
+                  'Location Sound (Perde, Eşik)',
+                  `${ORIGINAL_TRACKS.length} Original Tracks`,
                 ],
-                musicAndSoundDesign: [
-                  'Ableton Live & Logic Pro',
-                  'Analog & Digital Synthesis',
-                  'Mixing & Mastering',
-                  `${ORIGINAL_TRACKS.length} Original Electronic Releases`,
+                software: [
+                  'RobotReady (AI & Mapping)',
+                  'korumtas.com (Next.js 14, TypeScript, Web Audio FFT)',
                 ],
               },
             },
@@ -207,9 +204,10 @@ Tip: Run 'contact' or 'open messages' to message directly.`,
         directories: [],
         files: {
           'README.md': `[Symlink -> ~/README.md]
-Creative Producer — "Ideas into experiences."`,
-          'Huseyin_Intro.txt': `Hey there! Welcome to my creative space.
-Feel free to send a direct message for music production, commercial jingles, or new creative projects.`,
+${PORTFOLIO_COPY[language].desktopReadme.heading}
+${PORTFOLIO_COPY[language].desktopReadme.body}`,
+          'Huseyin_Intro.txt': `${PORTFOLIO_COPY[language].messagesContact.body}
+${CONTACT_EMAIL}`,
           'CatYear_Widget.app': `[macOS Celestial Calendar & Numerology Widget]
 Calculates life paths and astrological transits in real-time.`,
           'Studio_Session.app': `[Ableton / Web Audio Studio Session]
@@ -245,7 +243,7 @@ Status:   ${isAudioPlaying ? 'Streaming (60 FPS FFT Active)' : 'Paused'}`
         },
       },
     };
-  }, [currentTrack, isAudioPlaying]);
+  }, [currentTrack, isAudioPlaying, language]);
 
   // Matrix digital rain animation
   useEffect(() => {
@@ -424,7 +422,7 @@ Status:   ${isAudioPlaying ? 'Streaming (60 FPS FFT Active)' : 'Paused'}`
                 <div><span className="text-emerald-400 font-bold">cat &lt;file&gt;</span> — Print file contents</div>
                 <div><span className="text-emerald-400 font-bold">skills</span> — Display technical skill tree</div>
                 <div><span className="text-emerald-400 font-bold">projects</span> — Browse portfolio projects</div>
-                <div><span className="text-emerald-400 font-bold">bio</span> — Creative producer vision & bio</div>
+                <div><span className="text-emerald-400 font-bold">bio</span> — About Hüseyin Korumtaş</div>
                 <div><span className="text-emerald-400 font-bold">contact</span> — Get contact info or open Messages</div>
                 <div><span className="text-emerald-400 font-bold">matrix</span> — Launch Matrix digital rain canvas</div>
                 <div><span className="text-emerald-400 font-bold">confetti</span> — Trigger celebratory particle burst</div>
@@ -475,7 +473,7 @@ Status:   ${isAudioPlaying ? 'Streaming (60 FPS FFT Active)' : 'Paused'}`
                 <div><span className="text-amber-400 font-semibold">OS:</span> macOS Sequoia 15.2 Web OS (arm64)</div>
                 <div><span className="text-amber-400 font-semibold">Host:</span> MacBook Pro (16-inch, M3 Max)</div>
                 <div><span className="text-amber-400 font-semibold">Kernel:</span> Darwin 24.1.0</div>
-                <div><span className="text-amber-400 font-semibold">Role:</span> Hüseyin Korumtaş — Creative Producer & Audio Lead</div>
+                <div><span className="text-amber-400 font-semibold">Focus:</span> {PORTFOLIO_COPY[language].brand} ({PORTFOLIO_COPY[language].shortDisciplines})</div>
                 <div><span className="text-amber-400 font-semibold">Theme:</span> {isDarkMode ? 'Dark Mode' : 'Light Mode'}</div>
                 <div><span className="text-amber-400 font-semibold">Language:</span> {language.toUpperCase()} (Input Source)</div>
                 <div><span className="text-amber-400 font-semibold">Resolution:</span> {screenRes}</div>
@@ -864,10 +862,10 @@ Status:   ${isAudioPlaying ? 'Streaming (60 FPS FFT Active)' : 'Paused'}`
               <div className="my-2 p-3 rounded-xl bg-emerald-950/40 border border-emerald-400/40 text-emerald-200">
                 <div className="text-emerald-400 font-bold text-sm flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-emerald-400" />
-                  <span>[PRODUCER VIP PROTOCOL ACTIVATED]</span>
+                  <span>[DIRECT CONTACT CHANNEL]</span>
                 </div>
                 <div className="text-xs text-white mt-1.5 leading-relaxed">
-                  &ldquo;Exceptional decision. Bringing visionary creative direction, original sound design, and multidisciplinary production precision to your project.&rdquo;
+                  {PORTFOLIO_COPY[language].messagesContact.body}
                 </div>
                 <div className="text-[11px] text-amber-300 mt-2 font-mono">
                   Connecting to direct messaging channel in 1 second...
@@ -905,14 +903,15 @@ Status:   ${isAudioPlaying ? 'Streaming (60 FPS FFT Active)' : 'Paused'}`
           type: 'output',
           elements: (
             <div className="my-1.5 p-2.5 rounded-lg bg-black/30 border border-white/5 text-slate-200">
-              <div className="text-cyan-400 font-bold text-sm">Hüseyin Korumtaş</div>
-              <div className="text-amber-400 text-xs font-semibold mb-1">Creative Producer • &ldquo;Ideas into experiences.&rdquo;</div>
-              <div className="text-xs leading-relaxed text-slate-300">
-                Transforming bold concepts into resonant, unforgettable experiences.
-                Bridging creative direction, sound, multidisciplinary media, and spatial digital design.
+              <div className="text-cyan-400 font-bold text-sm">{PORTFOLIO_COPY[language].brand}</div>
+              <div className="text-amber-400 text-xs font-semibold mb-1">{PORTFOLIO_COPY[language].shortDisciplines}</div>
+              <div className="text-xs leading-relaxed text-slate-300 space-y-1.5">
+                {PORTFOLIO_COPY[language].notesAbout.paragraphs.map((p, i) => (
+                  <p key={i}>{p}</p>
+                ))}
               </div>
               <div className="mt-2 text-emerald-400 text-xs">
-                Tip: Run <span className="underline cursor-pointer" onClick={() => openWindow('notes')}>open notes</span> to read full vision and philosophy.
+                Tip: Run <span className="underline cursor-pointer" onClick={() => openWindow('notes')}>open notes</span> to open Notes.app.
               </div>
             </div>
           ),

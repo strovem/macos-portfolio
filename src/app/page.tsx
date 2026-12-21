@@ -40,6 +40,7 @@ import { useLockStore } from '@/stores/useLockStore';
 import { useTrashStore } from '@/stores/useTrashStore';
 import { playTrashSound } from '@/utils/soundEffects';
 import { WALLPAPERS } from '@/data/wallpapers';
+import { getPortfolioCopy } from '@/data/portfolioCopy';
 import { ContextMenuEntry } from '@/types/os';
 import { useIsMobile } from '@/hooks/useMediaQuery';
 import { Z_INDEX } from '@/constants/zIndex';
@@ -175,6 +176,17 @@ export default function Home() {
   const emptyTrash = useTrashStore((state) => state.emptyTrash);
   const language = useSettingsStore((state) => state.language);
   const { t } = useTranslation();
+
+  // Keep browser tab title, html lang, and meta description synced with active language
+  useEffect(() => {
+    const seo = getPortfolioCopy(language).seo;
+    document.title = seo.title;
+    document.documentElement.lang = language;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.setAttribute('content', seo.description);
+    }
+  }, [language]);
 
   // First Visit Welcome Notification (once per session via sessionStorage)
   React.useEffect(() => {

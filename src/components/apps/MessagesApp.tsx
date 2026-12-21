@@ -15,6 +15,7 @@ import { useNotificationStore } from '@/stores/useNotificationStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { CONTACT_EMAIL } from '@/lib/siteConfig';
 import { buildContactMailtoHref } from '@/lib/contactMail';
+import { getPortfolioCopy, PORTFOLIO_COPY } from '@/data/portfolioCopy';
 
 interface ChatMessage {
   id: string;
@@ -37,53 +38,39 @@ interface ChatThread {
 }
 
 function createInitialThreads(lang: 'tr' | 'en'): ChatThread[] {
+  const copy = getPortfolioCopy(lang);
   return [
     {
       id: 'huseyin',
       nameTr: 'Hüseyin Korumtaş',
       nameEn: 'Hüseyin Korumtaş',
-      roleTr: 'Reklam · Yazılım · Müzik Prodüksiyonu',
-      roleEn: 'Advertising · Software · Music Production',
+      roleTr: PORTFOLIO_COPY.tr.shortDisciplines,
+      roleEn: PORTFOLIO_COPY.en.shortDisciplines,
       avatarText: 'HK',
       avatarBg: 'bg-gradient-to-tr from-blue-500 to-indigo-600',
       messages: [
         {
           id: 'h1',
           sender: 'huseyin',
-          text:
-            lang === 'tr'
-              ? 'Selam! Yaratıcı çalışma alanıma hoş geldin. 👋'
-              : 'Hey there! Welcome to my creative workspace. 👋',
-          time: '10:30',
-        },
-        {
-          id: 'h2',
-          sender: 'huseyin',
-          text:
-            lang === 'tr'
-              ? `Müzik prodüksiyonu, reklam kampanyaları veya yazılım projeleri için doğrudan yazabilirsin (${CONTACT_EMAIL}).`
-              : `Leave a direct message for music production, advertising campaigns, or software collaborations (${CONTACT_EMAIL}).`,
-          time: '10:31',
+          text: copy.messagesContact.body,
+          time: lang === 'tr' ? 'Şimdi' : 'Now',
         },
       ],
     },
     {
       id: 'collaboration',
-      nameTr: 'Proje & İşbirlikleri',
+      nameTr: 'Proje & İşbirliği',
       nameEn: 'Projects & Collaborations',
-      roleTr: 'Reklam · Jingle · Web & Yazılım Talepleri',
-      roleEn: 'Commercial · Jingle · Web & Software Inquiries',
+      roleTr: PORTFOLIO_COPY.tr.messagesContact.title,
+      roleEn: PORTFOLIO_COPY.en.messagesContact.title,
       avatarText: 'PR',
       avatarBg: 'bg-gradient-to-tr from-emerald-500 to-teal-600',
       messages: [
         {
           id: 'r1',
           sender: 'huseyin',
-          text:
-            lang === 'tr'
-              ? 'Merhaba! Bir marka kampanyası, reklam jingle\'ı veya etkileşimli yazılım projesi mi planlıyorsun? Kısa özetini buradan iletebilirsin.'
-              : 'Hello! Planning a brand campaign, commercial jingle, or interactive web/software project? Send a quick brief right here.',
-          time: lang === 'tr' ? 'Dün' : 'Yesterday',
+          text: copy.messagesContact.body,
+          time: lang === 'tr' ? 'Şimdi' : 'Now',
         },
       ],
     },
@@ -92,7 +79,24 @@ function createInitialThreads(lang: 'tr' | 'en'): ChatThread[] {
 
 export const MessagesApp: React.FC = () => {
   const language = useSettingsStore((s) => s.language);
+  const copy = getPortfolioCopy(language);
   const [threads, setThreads] = useState<ChatThread[]>(() => createInitialThreads(language));
+
+  // Keep seed greeting messages synchronized when switching language (TR <-> EN)
+  useEffect(() => {
+    const nextCopy = getPortfolioCopy(language);
+    const seedTime = language === 'tr' ? 'Şimdi' : 'Now';
+    setThreads((prev) =>
+      prev.map((thread) => ({
+        ...thread,
+        messages: thread.messages.map((msg) =>
+          msg.id === 'h1' || msg.id === 'r1'
+            ? { ...msg, text: nextCopy.messagesContact.body, time: seedTime }
+            : msg
+        ),
+      }))
+    );
+  }, [language]);
   const [activeThreadId, setActiveThreadId] = useState<'huseyin' | 'collaboration'>('huseyin');
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileView, setMobileView] = useState<'threads' | 'chat'>('chat');
@@ -420,7 +424,7 @@ export const MessagesApp: React.FC = () => {
             className="hidden sm:inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-[#007AFF]/15 text-slate-700 dark:text-neutral-200 transition-colors shrink-0"
           >
             <Mail className="w-3 h-3 text-[#007AFF]" />
-            <span>{language === 'tr' ? 'E-posta' : 'Email'}</span>
+            <span>{copy.messagesContact.cta}</span>
           </a>
         </div>
 

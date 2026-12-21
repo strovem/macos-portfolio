@@ -2,32 +2,30 @@ import { SkillCategory } from '@/types/os';
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
-    name: 'Music Production & Sound Design',
+    name: 'Music Production & Sound',
     skills: [
-      { name: 'Ableton Live 12 & Logic Pro 11', level: 98, years: '6+ yrs', highlight: 'Multitrack arrangement, mixing, and mastering' },
-      { name: 'Analog Sound Synthesis', level: 95, years: '5+ yrs', highlight: 'Moog Sub 37, Roland TB-303, Dave Smith, Serum, Diva' },
-      { name: 'Commercial Jingles & Sonic Branding', level: 96, years: '4+ yrs', highlight: 'Bespoke mnemonic logos & campaign scores (Excalibur)' },
-      { name: 'Mixing & Mastering Chain', level: 94, years: '5+ yrs', highlight: 'FabFilter Pro, SSL G-Master Bus, UAD, Ozone 11' },
-      { name: 'Beatmaking & 808 Bass Design', level: 97, years: '6+ yrs', highlight: 'Heavy 808 sub-bass, Club Trap, harmonic distortion shaping' },
-      { name: 'Tech House & Club Grooves', level: 96, years: '5+ yrs', highlight: 'Floor-focused basslines, vocal chops, and groove timing' },
+      { name: 'FL Studio & DAW Workflows', level: 96, highlight: 'Electronic arrangement, sound design, and track production' },
+      { name: 'Location Sound Recording', level: 92, highlight: 'On-set audio recording for short film and vertical series' },
+      { name: 'Electronic & Acoustic Fusion', level: 94, highlight: 'Combining acoustic instruments with electronic productions' },
+      { name: 'Commercial Jingles & Audio Mix', level: 94, highlight: 'Brand jingles and campaign mixes (Casper Excalibur)' },
+      { name: 'Beatmaking & Bass Design', level: 95, highlight: 'Hip hop, trap, house, dubstep, and club low-end grooves' },
     ],
   },
   {
-    name: 'Creative Production & Direction',
+    name: 'Advertising & Campaign Strategy',
     skills: [
-      { name: 'Creative Producing', level: 95, years: '5+ yrs', highlight: 'End-to-end production management from ideation to delivery' },
-      { name: 'Video Editing & Visual Rhythm', level: 92, years: '4+ yrs', highlight: 'Musical video cutting with DaVinci Resolve & Premiere' },
-      { name: 'Concept Development & Art Direction', level: 93, years: '5+ yrs', highlight: 'Visual identity, set aesthetics, and narrative rhythm' },
-      { name: 'Audiovisual Synchronization', level: 96, years: '5+ yrs', highlight: 'Millisecond-accurate audiovisual impact and energy flow' },
+      { name: 'Campaign Concept Development', level: 94, highlight: 'Ad campaign ideas, brand narratives, and memorable scenes' },
+      { name: 'Brand Strategy & Positioning', level: 92, highlight: 'Public Relations and Advertising coursework & graduation project' },
+      { name: 'Video Rhythm & Storytelling', level: 90, highlight: 'Pacing visuals and sound for short-form and commercial formats' },
     ],
   },
   {
-    name: 'Creative Tech & Digital Showcase',
+    name: 'AI & Web Software',
     skills: [
-      { name: 'Web Audio API & Sound Synthesis', level: 94, years: '4+ yrs', highlight: 'Real-time in-browser oscillators, filters, and audio nodes' },
-      { name: 'Next.js & React Web Experiences', level: 92, years: '4+ yrs', highlight: 'Fluid desktop OS simulations, App Router, responsive design' },
-      { name: 'Framer Motion & Tactile Interfaces', level: 95, years: '4+ yrs', highlight: 'Skeuomorphic spring physics, window management, drag states' },
-      { name: 'TypeScript & Tailwind CSS', level: 93, years: '5+ yrs', highlight: 'Strict type safety, token architectures, and performance' },
+      { name: 'AI-Assisted Prototyping & Mapping', level: 91, highlight: 'Street-level image analysis and map tools (RobotReady)' },
+      { name: 'Next.js, React & TypeScript', level: 92, highlight: 'Interactive browser apps and macOS Web OS architecture' },
+      { name: 'Web Audio API & FFT Visualization', level: 93, highlight: 'Real-time in-browser audio analysis and interactive playback' },
+      { name: 'Tailwind CSS & Framer Motion', level: 93, highlight: 'Responsive desktop and mobile interfaces with fluid motion' },
     ],
   },
 ];

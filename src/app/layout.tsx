@@ -1,24 +1,25 @@
 import type { Metadata, Viewport } from "next";
 import { getSiteUrl, SOCIAL_LINKS } from "@/lib/siteConfig";
+import { PORTFOLIO_COPY } from "@/data/portfolioCopy";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
+const defaultSeo = PORTFOLIO_COPY.tr.seo;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu",
-  description:
-    "Ideas into experiences. Reklam jingle’ları (Casper Excalibur), 17 özgün elektronik müzik çalışması ve etkileşimli macOS Web OS portfolyosu — Hüseyin Korumtaş Studio.",
+  title: defaultSeo.title,
+  description: defaultSeo.description,
   keywords: [
     "Hüseyin Korumtaş",
     "korumtas.com",
     "Reklamcılık",
+    "Müzik",
     "Yazılım",
-    "Müzik Prodüksiyonu",
-    "Ses Tasarımı",
-    "Casper Excalibur Jingle",
-    "Creative Producer",
-    "Music Producer",
+    "Elektronik müzik",
+    "Set sesi",
+    "RobotReady",
+    "Casper Excalibur",
     "Interactive Web OS",
   ],
   authors: [{ name: "Hüseyin Korumtaş", url: SOCIAL_LINKS.linkedin }],
@@ -31,24 +32,22 @@ export const metadata: Metadata = {
     url: siteUrl,
     locale: "tr_TR",
     alternateLocale: ["en_US"],
-    title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik Prodüksiyonu",
-    description:
-      "Marka jingle’ları, 17 özgün parça ve etkileşimli macOS Web OS deneyimi — Hüseyin Korumtaş Studio.",
-    siteName: "Hüseyin Korumtaş Studio",
+    title: defaultSeo.title,
+    description: defaultSeo.description,
+    siteName: PORTFOLIO_COPY.tr.brand,
     images: [
       {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu (korumtas.com)",
+        alt: defaultSeo.title,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hüseyin Korumtaş — Reklamcılık · Yazılım · Müzik Prodüksiyonu",
-    description:
-      "Ideas into experiences. Etkileşimli macOS Web OS portfolyosu ve 17 özgün müzik prodüksiyonu.",
+    title: defaultSeo.title,
+    description: defaultSeo.description,
     images: ["/og-image.png"],
   },
   icons: {
@@ -62,7 +61,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Korumtaş OS",
+    title: "korumtas.com",
   },
   other: {
     "mobile-web-app-capable": "yes",

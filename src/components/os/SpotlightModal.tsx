@@ -184,14 +184,26 @@ export const SpotlightModal: React.FC = () => {
 
     // 2. Projects & Productions
     PROJECTS.forEach((proj) => {
+      const title = language === 'tr' && proj.titleTr ? proj.titleTr : proj.title;
+      const role = language === 'tr' && proj.roleTr ? proj.roleTr : proj.role;
       list.push({
         id: `proj-${proj.id}`,
-        title: proj.title,
-        subtitle: `${proj.role} • ${proj.tags.join(', ')}`,
+        title,
+        subtitle: `${role} • ${proj.tags.join(', ')}`,
         category: language === 'tr' ? 'Projeler' : 'Projects',
         icon: <Sparkles className="w-4 h-4 text-amber-500" />,
         action: () => openFinderToSection('documents'),
-        keywords: [proj.title, proj.description, proj.role || '', ...proj.tags, 'proje', 'vaka'],
+        keywords: [
+          proj.title,
+          proj.titleTr || '',
+          proj.description,
+          proj.descriptionTr || '',
+          proj.role || '',
+          proj.roleTr || '',
+          ...proj.tags,
+          'proje',
+          'vaka',
+        ],
       });
     });
 

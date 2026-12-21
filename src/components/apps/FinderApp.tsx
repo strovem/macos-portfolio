@@ -38,6 +38,7 @@ import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useOverlayStore } from '@/stores/useOverlayStore';
 import { useContextMenu } from '@/components/os/ContextMenu';
 import { ORIGINAL_TRACKS, MusicTrack } from '@/data/music';
+import { getPortfolioCopy } from '@/data/portfolioCopy';
 import { AppId } from '@/types/os';
 import { FinderQuickLookModal } from './FinderQuickLookModal';
 import { playTrashSound, playDropSnapSound, playTrashCrumpleSound, playWindowCloseSound } from '@/utils/soundEffects';
@@ -60,326 +61,242 @@ type ViewMode = 'grid' | 'list' | 'columns';
 export interface FinderFileItem {
   id: string;
   name: string;
+  subtitle?: string;
   dateModified: string;
   size: string;
   kind: string;
   isMarkdown?: boolean;
   content?: string;
+  italicTerms?: readonly string[];
   category?: string;
   tags?: string[];
   track?: MusicTrack;
+  externalUrl?: string;
+  externalUrlLabel?: string;
   targetSection?: SidebarSection;
   targetAppId?: AppId;
 }
 
-// Exact files from the user's screenshot with rich blueprints
-const DOCUMENTS_FILES: FinderFileItem[] = [
-  {
-    id: 'f1',
-    name: 'for_ai.md',
-    dateModified: 'Feb 28, 2026, 2:05 PM',
-    size: '49 KB',
-    kind: 'Markdown document',
-    isMarkdown: true,
-    category: 'Creative Production Master',
-    tags: ['AI Prompts', 'Creative Direction', 'Sound Architecture'],
-    content: `# for_ai.md — Creative Production Master
+const EXCALIBUR_TRACK = ORIGINAL_TRACKS.find((t) => t.id === 'track-excalibur');
 
-Creative Producer: Hüseyin Korumtaş
-Motto: "Ideas into experiences."
+function getLocalizedFinderFiles(language: 'tr' | 'en') {
+  const copy = getPortfolioCopy(language);
+  const isTr = language === 'tr';
 
-## Core Philosophy
-Multidisciplinary production that sits at the intersection of cinematic visuals, tactile sound design, and interactive physical & web spaces.
+  const selectedProjectFiles: FinderFileItem[] = [
+    ...copy.finder.projects.map((project) => {
+      const linkedTrack = project.relatedTrackId
+        ? ORIGINAL_TRACKS.find((t) => t.id === project.relatedTrackId)
+        : undefined;
+      return {
+        id: project.id,
+        name: project.title,
+        subtitle: project.subtitle,
+        dateModified: project.date,
+        size: linkedTrack ? linkedTrack.fileSize : isTr ? 'Proje' : 'Project',
+        kind: project.category || (isTr ? 'Proje özeti' : 'Project brief'),
+        category: project.category || copy.finder.selectedProjectsTitle,
+        tags: [...project.tags],
+        content: project.body,
+        italicTerms: project.italicTerms,
+        track: linkedTrack,
+        externalUrl: project.externalUrl,
+        externalUrlLabel: project.externalUrlLabel,
+      };
+    }),
+    {
+      id: 'casper-excalibur',
+      name: 'Casper Excalibur',
+      subtitle: isTr
+        ? 'Reklam jingle’ı ve işitsel kimlik'
+        : 'Commercial jingle and sonic identity',
+      dateModified: '2026',
+      size: EXCALIBUR_TRACK?.fileSize || '2.8 MB',
+      kind: isTr ? 'Reklam müziği' : 'Commercial audio',
+      category: isTr ? 'Reklamcılık' : 'Advertising',
+      tags: isTr ? ['Reklam', 'Jingle', 'Ses'] : ['Advertising', 'Jingle', 'Audio'],
+      content: isTr
+        ? 'Casper Excalibur performans serisi için bestelenen ticari reklam jingle’ı, akılda kalıcı işitsel logo ve post-prodüksiyon miksi.'
+        : 'Commercial jingle, mnemonic sonic logo, and post-production mix crafted for the Casper Excalibur campaign.',
+      track: EXCALIBUR_TRACK,
+    },
+    {
+      id: 'korumtas-web-os',
+      name: 'korumtas.com',
+      subtitle: isTr ? 'Etkileşimli macOS Web OS' : 'Interactive macOS Web OS',
+      dateModified: '2026',
+      size: isTr ? 'Web uygulaması' : 'Web app',
+      kind: isTr ? 'Yazılım projesi' : 'Software project',
+      category: isTr ? 'Yazılım' : 'Software',
+      tags: ['Next.js 14', 'TypeScript', 'Web Audio'],
+      content: isTr
+        ? 'Next.js 14, TypeScript ve gerçek zamanlı Web Audio FFT ile geliştirilen macOS tarzı kişisel portfolyo arayüzü.'
+        : 'Personal macOS-style portfolio built with Next.js 14, TypeScript, and real-time Web Audio FFT.',
+      targetAppId: 'safari',
+    },
+  ];
 
-## Production Pipelines
-1. Concept & Narrative Architecture: Grounding abstract creative ideas into cohesive sensory narratives.
-2. Hybrid Sound & Music Synthesis: Real-time modular synth textures, binaural room models, and punchy rhythmic foundations.
-3. Spatial & Interactive Direction: Translating sound and film into spatial web applications, responsive installations, and live exhibition staging.
+  const recentsFiles: FinderFileItem[] = selectedProjectFiles.slice(0, 3);
 
-## Contact & Collaboration
-• Email: korumtashuseyin@gmail.com
-• Locations: Istanbul & Global Remote
-• Disciplines: Creative Production • Audio Direction • Spatial Media`,
-  },
-  {
-    id: 'f2',
-    name: 'Giants.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '514.8 KB',
-    kind: 'PDF document',
-    category: 'Film & Commercial Production',
-    tags: ['Visual Rhythm', 'Cinematography', 'Spatial Soundscapes'],
-    content: `GIANTS — Production Blueprint & Creative Direction Deck
+  const downloadsFiles: FinderFileItem[] = [
+    {
+      id: 'dl-readme',
+      name: 'README.md',
+      subtitle: copy.desktopReadme.heading,
+      dateModified: '2026',
+      size: '4 KB',
+      kind: isTr ? 'Metin belgesi' : 'Text document',
+      isMarkdown: true,
+      category: copy.brand,
+      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.body}`,
+    },
+    {
+      id: 'dl-contact',
+      name: isTr ? 'İletişim.txt' : 'Contact.txt',
+      subtitle: copy.messagesContact.email,
+      dateModified: '2026',
+      size: '2 KB',
+      kind: isTr ? 'Metin belgesi' : 'Text document',
+      category: copy.messagesContact.title,
+      content: `${copy.messagesContact.body}\n\n${copy.messagesContact.email}`,
+      targetAppId: 'messages',
+    },
+  ];
 
-Executive Producer & Creative Direction: Hüseyin Korumtaş
-Duration: 02:45 | Format: 4K HDR Anamorphic | Audio: 5.1 Surround & Binaural
+  const desktopFiles: FinderFileItem[] = [
+    {
+      id: 'dt-my-musics',
+      name: copy.music.title,
+      dateModified: '2026',
+      size: isTr ? `${ORIGINAL_TRACKS.length} parça` : `${ORIGINAL_TRACKS.length} items`,
+      kind: 'Folder',
+      targetSection: 'music',
+    },
+    {
+      id: 'dt1',
+      name: 'README.md',
+      subtitle: copy.desktopReadme.heading,
+      dateModified: '2026',
+      size: '4 KB',
+      kind: isTr ? 'Metin belgesi' : 'Text document',
+      isMarkdown: true,
+      category: copy.brand,
+      content: `${copy.desktopReadme.heading}\n\n${copy.desktopReadme.body}`,
+    },
+    {
+      id: 'dt2',
+      name: 'Messages.app',
+      dateModified: '2026',
+      size: '4.8 MB',
+      kind: 'Application',
+      targetAppId: 'messages',
+    },
+  ];
 
-Production Summary:
-A cinematic exploration of monumental architecture and human kinetic movement. Korumtaş oversaw end-to-end creative direction, orchestrating drone cinematography, motion control rigs, and an original low-end tactile soundscape.
+  const applicationsFiles: FinderFileItem[] = [
+    {
+      id: 'app-studio',
+      name: 'Studio.app',
+      subtitle: copy.music.title,
+      dateModified: '2026',
+      size: '148 MB',
+      kind: 'Application',
+      targetAppId: 'studio',
+      category: copy.music.title,
+      tags: ['FL Studio', 'DAW', 'Web Audio'],
+      content: copy.music.body,
+    },
+    {
+      id: 'app-tone-gen',
+      name: 'Tone Generator.app',
+      dateModified: '2026',
+      size: '6.4 MB',
+      kind: 'Application',
+      targetAppId: 'tonegenerator',
+      category: isTr ? 'Ses osilatörü' : 'Audio oscillator',
+      tags: ['Sine Wave', 'Web Audio', 'Oscillator'],
+      content: isTr
+        ? 'Tone Generator — Web Audio API ile çalışan saf sinüs dalgası frekans üreticisi (20 Hz — 20.000 Hz).'
+        : 'Tone Generator — Real-time pure sine wave tone generator powered by the Web Audio API (20 Hz — 20,000 Hz).',
+    },
+    {
+      id: 'app1',
+      name: 'Safari.app',
+      dateModified: '2026',
+      size: '32 MB',
+      kind: 'Application',
+      targetAppId: 'safari',
+    },
+    {
+      id: 'app2',
+      name: 'Messages.app',
+      dateModified: '2026',
+      size: '18 MB',
+      kind: 'Application',
+      targetAppId: 'messages',
+    },
+    {
+      id: 'app3',
+      name: 'Notes.app',
+      dateModified: '2026',
+      size: '14 MB',
+      kind: 'Application',
+      targetAppId: 'notes',
+    },
+    {
+      id: 'app4',
+      name: 'Terminal.app',
+      dateModified: '2026',
+      size: '8 MB',
+      kind: 'Application',
+      targetAppId: 'terminal',
+    },
+    {
+      id: 'app5',
+      name: 'Settings.app',
+      dateModified: '2026',
+      size: '12 MB',
+      kind: 'Application',
+      targetAppId: 'settings',
+    },
+    {
+      id: 'app6',
+      name: 'PowerPoint.app',
+      dateModified: '2026',
+      size: '46 MB',
+      kind: 'Application',
+      targetAppId: 'powerpoint',
+    },
+    {
+      id: 'app7',
+      name: 'Photos.app',
+      dateModified: '2026',
+      size: '28 MB',
+      kind: 'Application',
+      targetAppId: 'photos',
+    },
+  ];
 
-Key Highlights:
-• Large-scale lighting rigs synchronized with dynamic sub-bass pulses.
-• Custom sound design capturing structural reverberations and atmospheric sub-frequencies.
-• Post-production color grading tuned for deep shadow contrast and metallic tones.`,
-  },
-  {
-    id: 'f3',
-    name: 'Gronlandic Edit.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '66.6 KB',
-    kind: 'PDF document',
-    category: 'Audio Arrangement & Spatial Stems',
-    tags: ['122 BPM', 'Stem Mixing', 'Spatial Staging'],
-    content: `Gronlandic Edit — Audio Arrangement & Production Notes
-
-Producer & Sound Designer: Hüseyin Korumtaş
-Key: F Major | Tempo: 122 BPM | Stems: 24 Multi-track Channels
-
-Arrangement Blueprint:
-• Bassline: Juno-106 analog filter sweep with subtle sidechain compression.
-• Percussion: Layered organic acoustic claps and 808 transient punch.
-• Spatial Room: 3D binaural convolution reverb simulating a 12-meter high glass atrium.`,
-  },
-  {
-    id: 'f4',
-    name: 'Juice.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '393.2 KB',
-    kind: 'PDF document',
-    category: 'Brand & Visual Treatment',
-    tags: ['Tactile Bass', '118 BPM', 'Modular Waves'],
-    track: ORIGINAL_TRACKS[2],
-    content: `Juice — Visual Production Treatment & Sound Staging
-
-Creative Producer: Hüseyin Korumtaş
-Format: Multi-channel Video & Spatial Sound | Tempo: 118 BPM
-
-Visual Treatment:
-High-energy pacing with rhythmic match cuts synced to tactile bass drops. Built around the tactile friction of materials, vibrant citrus color palettes, and punchy modular synth sequences.
-
-Audio Synthesis Notes:
-Synthesized using analog Moog oscillators with heavy saturation on the 2nd and 3rd harmonics for maximum speaker resonance.`,
-  },
-  {
-    id: 'f5',
-    name: 'Love on Top.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '449.7 KB',
-    kind: 'PDF document',
-    category: 'Harmonic Production',
-    tags: ['Brass Stems', 'Choral Layers', 'Dynamic Staging'],
-    content: `Love on Top — Creative Arrangement & Harmony Blueprint
-
-Creative Direction & Staging: Hüseyin Korumtaş
-Instrumentation: Live Horn Section, Gospel Choral Layers, Analog Synth Bass
-
-Production Concept:
-A modern neo-soul reimagining focused on brass dynamics, polyrhythmic percussion, and expansive vocal harmonizations. Produced for live stage performance and spatial surround streaming.`,
-  },
-  {
-    id: 'f6',
-    name: 'My Heart With You.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '156.2 KB',
-    kind: 'PDF document',
-    category: 'Ambient Soundscape & Neo-Classical',
-    tags: ['92 BPM', 'String Ensembles', 'Emotional Storytelling'],
-    track: ORIGINAL_TRACKS[3],
-    content: `My Heart With You — Ambient Soundscape & Orchestration Notes
-
-Composer & Producer: Hüseyin Korumtaş
-Tempo: 92 BPM | Key: D Minor | Orchestration: Felt Piano & String Quintet
-
-Blueprint Notes:
-Intimate felt piano recorded with close binaural microphones, supported by gentle cello motifs and warm analog pad washes. Designed to evoke nostalgia, emotional warmth, and quiet contemplation.`,
-  },
-  {
-    id: 'f7',
-    name: 'Quiet.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '696.9 KB',
-    kind: 'PDF document',
-    category: 'Minimalist Architecture & Acoustic Space',
-    tags: ['Sonic Silence', '78 BPM', 'Reverb Chambers'],
-    track: ORIGINAL_TRACKS[1],
-    content: `Quiet — Sound Design & Minimalist Architecture Blueprint
-
-Creative Producer: Hüseyin Korumtaş
-Atmospheric Installation & Exhibition Blueprint
-
-Sonic Concept:
-An investigation into intentional silence and micro-sound textures. Utilizing long decay plate reverbs, acoustic resonance in hollow spaces, and subtle sub-bass thrums below 40Hz.
-
-Staging:
-Monolithic black panels with directional ultrasonic sound emitters focused on individual listeners.`,
-  },
-  {
-    id: 'f8',
-    name: 'Rhythm Inside x Mud Blood.pdf',
-    dateModified: 'Oct 28, 2026, 9:53 AM',
-    size: '871.5 KB',
-    kind: 'PDF document',
-    category: 'Hybrid Production Master',
-    tags: ['124 BPM', 'Analog Synths', 'Hybrid Live Performance'],
-    track: ORIGINAL_TRACKS[0],
-    content: `Rhythm Inside x Mud Blood — Hybrid Production Master
-
-Master Production & Creative Direction: Hüseyin Korumtaş
-Tempo: 124 BPM | Key: A Minor | Genres: Electronic / Cinematic / Industrial
-
-Production Breakdown:
-A powerful hybrid production merging tribal rhythm patterns with heavy industrial synthesizer basslines. Designed as the flagship sonic experience for Hüseyin Korumtaş's 2026 Creative Producer Showreel.
-
-Staging & Visuals:
-Dynamic strobe lighting array triggered via MIDI clock with real-time audio reactivity.`,
-  },
-];
-
-const RECENTS_FILES: FinderFileItem[] = [
-  DOCUMENTS_FILES[0],
-  DOCUMENTS_FILES[1],
-  DOCUMENTS_FILES[7],
-];
-
-const DOWNLOADS_FILES: FinderFileItem[] = [
-  {
-    id: 'd1',
-    name: 'Creative_Production_Brief_2026.pdf',
-    dateModified: 'Nov 12, 2026, 11:20 AM',
-    size: '1.2 MB',
-    kind: 'PDF document',
-    content: `Creative Production Brief 2026 — Hüseyin Korumtaş.\nTurning ideas into experiences with high-fidelity multidisciplinary media.`,
-  },
-  {
-    id: 'd2',
-    name: 'Spatial_Audio_Stems_Pack.zip',
-    dateModified: 'Nov 10, 2026, 4:15 PM',
-    size: '48.4 MB',
-    kind: 'ZIP archive',
-    content: `Multi-channel binaural audio recordings, sub-bass synthesizers, and environmental ambiences.`,
-  },
-];
-
-const DESKTOP_FILES: FinderFileItem[] = [
-  {
-    id: 'dt-my-musics',
-    name: 'My Music',
-    dateModified: 'Nov 22, 2026, 8:15 PM',
-    size: `${ORIGINAL_TRACKS.length} items`,
-    kind: 'Folder',
-    targetSection: 'music',
-  },
-  {
-    id: 'dt1',
-    name: 'README.md',
-    dateModified: 'Nov 22, 2026, 6:00 PM',
-    size: '12 KB',
-    kind: 'Markdown document',
-    isMarkdown: true,
-    content: `# Hüseyin Korumtaş — Reklam · Yazılım · Prodüksiyon\n\nIdeas into experiences.`,
-  },
-  {
-    id: 'dt2',
-    name: 'Messages.app',
-    dateModified: 'Nov 22, 2026, 1:00 PM',
-    size: '4.8 MB',
-    kind: 'Application',
-    targetAppId: 'messages',
-  },
-];
+  return {
+    selectedProjectFiles,
+    recentsFiles,
+    downloadsFiles,
+    desktopFiles,
+    applicationsFiles,
+  };
+}
 
 const MUSIC_FILES: FinderFileItem[] = ORIGINAL_TRACKS.map((t) => ({
   id: t.id,
   name: t.src ? t.src.replace('/music/', '') : `${t.title}.mp3`,
-  dateModified: 'Nov 22, 2026, 8:15 PM',
+  dateModified: t.year,
   size: t.fileSize,
   kind: t.src?.endsWith('.wav') ? 'WAV audio' : 'MP3 audio',
   category: t.genre,
   tags: [`${t.bpm} BPM`, t.genre, t.year],
-  content: `${t.title} — Composed & Produced by Hüseyin Korumtaş\nAlbum: ${t.album} (${t.year}) | Tempo: ${t.bpm} BPM | Genre: ${t.genre}\n\n${t.description}`,
+  content: `${t.title} — Hüseyin Korumtaş\n${t.album} (${t.year}) · ${t.bpm} BPM · ${t.genre}\n\n${t.description}`,
   track: t,
 }));
-
-const APPLICATIONS_FILES: FinderFileItem[] = [
-  {
-    id: 'app-studio',
-    name: 'Studio.app',
-    dateModified: 'Nov 23, 2026, 12:00 AM',
-    size: '148 MB',
-    kind: 'Application',
-    targetAppId: 'studio',
-    category: 'Digital Audio Workstation',
-    tags: ['DAW', 'Multitrack', 'Logic Pro', 'Ableton', 'Waveforms', 'Mixer'],
-    content: `Hüseyin Studio — Digital Audio Workstation & Multitrack Lab\n\nExplore all original club mixes, commercial campaign jingles (Casper Excalibur), and sound design productions with interactive waveforms, real-time spectrum analysis, and mastering chains.`,
-  },
-  {
-    id: 'app-tone-gen',
-    name: 'Tone Generator.app',
-    dateModified: 'Nov 22, 2026, 9:00 PM',
-    size: '6.4 MB',
-    kind: 'Application',
-    targetAppId: 'tonegenerator',
-    category: 'Audio Synthesis & Acoustics',
-    tags: ['Sine Wave', 'Web Audio', 'Oscillator', 'Online Generator'],
-    content: `Tone Generator — Pure Sine Wave Synthesizer\n\nReal-time pure sine wave tone generator powered by Web Audio API.\n\nFeatures:\n• Custom Frequency Input (20 Hz — 20,000 Hz)\n• Real-Time Mathematical Waveform Scope\n• ±1 Hz and ±10 Hz Fine Tuning Steppers\n• Quick Presets (432 Hz, 440 Hz, 528 Hz, 1000 Hz, 55 Hz Sub)\n• Volume & Mute Controls`,
-  },
-  {
-    id: 'app1',
-    name: 'Safari.app',
-    dateModified: 'Nov 22, 2026',
-    size: '32 MB',
-    kind: 'Application',
-    targetAppId: 'safari',
-  },
-  {
-    id: 'app2',
-    name: 'Messages.app',
-    dateModified: 'Nov 22, 2026',
-    size: '18 MB',
-    kind: 'Application',
-    targetAppId: 'messages',
-  },
-  {
-    id: 'app3',
-    name: 'Notes.app',
-    dateModified: 'Nov 22, 2026',
-    size: '14 MB',
-    kind: 'Application',
-    targetAppId: 'notes',
-  },
-  {
-    id: 'app4',
-    name: 'Terminal.app',
-    dateModified: 'Nov 22, 2026',
-    size: '8 MB',
-    kind: 'Application',
-    targetAppId: 'terminal',
-  },
-  {
-    id: 'app5',
-    name: 'Settings.app',
-    dateModified: 'Nov 22, 2026',
-    size: '12 MB',
-    kind: 'Application',
-    targetAppId: 'settings',
-  },
-  {
-    id: 'app6',
-    name: 'PowerPoint.app',
-    dateModified: 'Nov 22, 2026',
-    size: '46 MB',
-    kind: 'Application',
-    targetAppId: 'powerpoint',
-  },
-  {
-    id: 'app7',
-    name: 'Photos.app',
-    dateModified: 'Nov 22, 2026',
-    size: '28 MB',
-    kind: 'Application',
-    targetAppId: 'photos',
-  },
-];
 
 // Red folded document icon matching the screenshot
 const RedDocIcon: React.FC = () => (
@@ -412,23 +329,29 @@ export const FinderApp: React.FC = () => {
   const emptyTrash = useTrashStore((state) => state.emptyTrash);
 
   const finderSection = useWindowStore((state) => state.finderSection);
-  const [activeSection, setActiveSection] = useState<SidebarSection>(finderSection || 'documents');
+  const [activeSection, setActiveSection] = useState<SidebarSection>(finderSection || 'desktop');
+  const copy = getPortfolioCopy(language);
+  const localizedFiles = useMemo(() => getLocalizedFinderFiles(language), [language]);
 
   useEffect(() => {
     if (finderSection) {
       setActiveSection(finderSection);
       if (finderSection === 'music') {
-        setSelectedFileId('track-tech-house-lover');
+        setSelectedFileId(ORIGINAL_TRACKS[0]?.id || 'track-excalibur');
+      } else if (finderSection === 'documents') {
+        setSelectedFileId('ugur');
+      } else if (finderSection === 'desktop') {
+        setSelectedFileId('dt-my-musics');
       }
     }
   }, [finderSection]);
-  const [selectedFileId, setSelectedFileId] = useState<string>('f1');
+  const [selectedFileId, setSelectedFileId] = useState<string>('dt-my-musics');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [sortAsc, setSortAsc] = useState(true);
-  const [quickLookFile, setQuickLookFile] = useState<FinderFileItem | null>(null);
+  const [sortOrder, setSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
+  const [quickLookFileId, setQuickLookFileId] = useState<string | null>(null);
 
   const { handleContextMenu } = useContextMenu();
   const openSpotlight = useSpotlightStore((state) => state.openSpotlight);
@@ -444,11 +367,11 @@ export const FinderApp: React.FC = () => {
       selectSection(file.targetSection || 'music');
       return;
     }
-    if (file.targetAppId) {
+    if (file.targetAppId && !file.content) {
       openWindow(file.targetAppId);
       return;
     }
-    setQuickLookFile(file);
+    setQuickLookFileId(file.id);
     if (file.track && !(isAudioPlaying && currentTrack?.id === file.track.id)) {
       playTrack(file.track);
     }
@@ -554,7 +477,7 @@ export const FinderApp: React.FC = () => {
         shortcut: 'Space',
         icon: <Eye className="w-3.5 h-3.5 text-blue-500" />,
         onClick: () => {
-          setQuickLookFile(file);
+          setQuickLookFileId(file.id);
         },
       },
       {
@@ -607,23 +530,36 @@ export const FinderApp: React.FC = () => {
   const sectionFiles = useMemo<FinderFileItem[]>(() => {
     switch (activeSection) {
       case 'recents':
-        return RECENTS_FILES;
+        return localizedFiles.recentsFiles;
       case 'downloads':
-        return DOWNLOADS_FILES;
+        return localizedFiles.downloadsFiles;
       case 'desktop':
-        return DESKTOP_FILES;
+        return localizedFiles.desktopFiles;
       case 'documents':
-        return DOCUMENTS_FILES;
+        return localizedFiles.selectedProjectFiles;
       case 'music':
         return MUSIC_FILES;
       case 'applications':
-        return APPLICATIONS_FILES;
+        return localizedFiles.applicationsFiles;
       case 'trash':
         return trashItems;
       default:
-        return DOCUMENTS_FILES;
+        return localizedFiles.selectedProjectFiles;
     }
-  }, [activeSection, trashItems]);
+  }, [activeSection, localizedFiles, trashItems]);
+
+  const quickLookFile = useMemo(() => {
+    if (!quickLookFileId) return null;
+    const allKnown = [
+      ...localizedFiles.selectedProjectFiles,
+      ...localizedFiles.downloadsFiles,
+      ...localizedFiles.desktopFiles,
+      ...localizedFiles.applicationsFiles,
+      ...MUSIC_FILES,
+      ...trashItems,
+    ];
+    return allKnown.find((f) => f.id === quickLookFileId) || null;
+  }, [quickLookFileId, localizedFiles, trashItems]);
 
   // Filter & sort files
   const displayedFiles = useMemo(() => {
@@ -633,16 +569,21 @@ export const FinderApp: React.FC = () => {
       result = result.filter(
         (f) =>
           f.name.toLowerCase().includes(q) ||
+          (f.subtitle && f.subtitle.toLowerCase().includes(q)) ||
           f.kind.toLowerCase().includes(q) ||
           f.size.toLowerCase().includes(q)
       );
     }
 
+    if (sortOrder === 'default') {
+      return result;
+    }
+
     return [...result].sort((a, b) => {
       const cmp = a.name.localeCompare(b.name);
-      return sortAsc ? cmp : -cmp;
+      return sortOrder === 'asc' ? cmp : -cmp;
     });
-  }, [sectionFiles, searchQuery, sortAsc]);
+  }, [sectionFiles, searchQuery, sortOrder]);
 
   const selectedFile = useMemo(() => {
     return displayedFiles.find((f) => f.id === selectedFileId) || null;
@@ -669,10 +610,10 @@ export const FinderApp: React.FC = () => {
         if (quickLookFile) {
           e.preventDefault();
           playWindowCloseSound();
-          setQuickLookFile(null);
+          setQuickLookFileId(null);
         } else if (selectedFile) {
           e.preventDefault();
-          setQuickLookFile(selectedFile);
+          setQuickLookFileId(selectedFile.id);
         }
       }
     };
@@ -690,15 +631,15 @@ export const FinderApp: React.FC = () => {
       case 'desktop':
         return language === 'tr' ? 'Masaüstü' : 'Desktop';
       case 'documents':
-        return language === 'tr' ? 'Belgeler' : 'Documents';
+        return copy.finder.selectedProjectsTitle;
       case 'music':
-        return language === 'tr' ? 'Müziklerim' : 'My Music';
+        return copy.music.title;
       case 'applications':
         return language === 'tr' ? 'Uygulamalar' : 'Applications';
       case 'trash':
         return language === 'tr' ? 'Çöp Sepeti' : 'Trash';
     }
-  }, [activeSection, language]);
+  }, [activeSection, language, copy.finder.selectedProjectsTitle, copy.music.title]);
 
   // Drag & double-click handlers for window top bars
   const handleDragPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -816,10 +757,10 @@ export const FinderApp: React.FC = () => {
                     <span>{language === 'tr' ? 'Masaüstü' : 'Desktop'}</span>
                   </button>
 
-                  {/* Documents */}
+                  {/* Documents / Selected projects */}
                   <button
                     type="button"
-                    onClick={() => selectSection('documents', 'f1')}
+                    onClick={() => selectSection('documents', 'ugur')}
                     className={`flex items-center gap-2 w-full px-2 py-1 rounded-md text-xs transition-colors ${
                       activeSection === 'documents'
                         ? 'bg-[#E2E8F0] dark:bg-[#007AFF]/20 text-[#0066CC] dark:text-[#38BDF8] font-medium'
@@ -833,7 +774,7 @@ export const FinderApp: React.FC = () => {
                           : 'text-slate-500'
                       }`}
                     />
-                    <span>{language === 'tr' ? 'Belgeler' : 'Documents'}</span>
+                    <span className="truncate">{copy.finder.selectedProjectsTitle}</span>
                   </button>
 
                   <button
@@ -846,7 +787,7 @@ export const FinderApp: React.FC = () => {
                     }`}
                   >
                     <Music2 className="w-3.5 h-3.5 text-slate-500" />
-                    <span>{language === 'tr' ? 'Müziklerim' : 'My Music'}</span>
+                    <span className="truncate">{copy.music.title}</span>
                   </button>
 
                   <button
@@ -981,9 +922,11 @@ export const FinderApp: React.FC = () => {
             {/* Sort Pill */}
             <button
               type="button"
-              onClick={() => setSortAsc((prev) => !prev)}
+              onClick={() =>
+                setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))
+              }
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 border border-black/[0.04] dark:border-white/[0.06] text-slate-600 dark:text-neutral-300 text-xs font-medium hover:bg-neutral-200/60 dark:hover:bg-neutral-700 transition-colors"
-              title="Sort items"
+              title={language === 'tr' ? 'Sırala' : 'Sort items'}
             >
               <ArrowUpDown className="w-3 h-3 text-slate-600 dark:text-neutral-300" />
               <ChevronDown className="w-2.5 h-2.5 text-slate-400" />
@@ -994,7 +937,7 @@ export const FinderApp: React.FC = () => {
               type="button"
               onClick={() => {
                 if (selectedFile) {
-                  setQuickLookFile(selectedFile);
+                  setQuickLookFileId(selectedFile.id);
                 }
               }}
               disabled={!selectedFile}
@@ -1072,6 +1015,28 @@ export const FinderApp: React.FC = () => {
 
         {/* Content Table / Grid */}
         <div className="flex-1 overflow-y-auto px-3 sm:px-6 py-2 custom-scrollbar">
+          {/* Music Intro Banner */}
+          {activeSection === 'music' && (
+            <div className="mb-3.5 p-3.5 rounded-xl bg-neutral-100/80 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-slate-700 dark:text-neutral-300 leading-relaxed max-w-2xl">
+                {copy.music.body}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isAudioPlaying) {
+                    playTrack(currentTrack || ORIGINAL_TRACKS[0]);
+                  }
+                  openWindow('studio');
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007AFF] hover:bg-blue-600 text-white text-xs font-semibold shrink-0 self-start sm:self-center transition-colors cursor-pointer shadow-xs"
+              >
+                <Play className="w-3 h-3 fill-current" />
+                <span>{copy.music.cta}</span>
+              </button>
+            </div>
+          )}
+
           {/* Trash Section Action Bar */}
           {activeSection === 'trash' && (
             <div className="mb-3.5 p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex items-center justify-between text-xs">
@@ -1179,9 +1144,31 @@ export const FinderApp: React.FC = () => {
                         ) : (
                           <RedDocIcon />
                         )}
-                        <span className="font-normal text-xs text-slate-900 dark:text-neutral-100 truncate">
-                          {file.name}
-                        </span>
+                        <div className="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2">
+                          <div className="min-w-0 flex flex-col">
+                            <span className="font-normal text-xs text-slate-900 dark:text-neutral-100 truncate">
+                              {file.name}
+                            </span>
+                            {file.subtitle && (
+                              <span className="text-[10px] text-slate-500 dark:text-neutral-400 truncate">
+                                {file.subtitle}
+                              </span>
+                            )}
+                          </div>
+
+                          {file.externalUrl && file.externalUrlLabel && (
+                            <a
+                              href={file.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center self-start sm:self-center px-2 py-0.5 rounded-md bg-black/5 dark:bg-white/10 hover:bg-[#007AFF] hover:text-white text-[10px] font-medium text-slate-700 dark:text-neutral-200 transition-colors shrink-0 whitespace-nowrap"
+                            >
+                              {file.externalUrlLabel}
+                            </a>
+                          )}
+                        </div>
 
                         {isThisTrackPlaying && (
                           <div className="flex items-end gap-0.5 h-2.5 ml-1">
@@ -1355,37 +1342,79 @@ export const FinderApp: React.FC = () => {
                         <h2 className="text-sm font-bold text-slate-900 dark:text-white">
                           {activeFile.name}
                         </h2>
+                        {activeFile.subtitle && (
+                          <p className="text-[11px] text-slate-500 dark:text-neutral-400">
+                            {activeFile.subtitle}
+                          </p>
+                        )}
                         <div className="text-xs text-slate-400 space-y-1">
                           <p>Kind: {activeFile.kind}</p>
                           <p>Size: {activeFile.size}</p>
                           <p>Modified: {activeFile.dateModified}</p>
                         </div>
-                        {activeFile.kind === 'Folder' ? (
-                          <button
-                            type="button"
-                            onClick={() => setActiveSection(activeFile.targetSection || 'music')}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer"
-                          >
-                            Open Folder
-                          </button>
-                        ) : activeFile.targetAppId ? (
-                          <button
-                            type="button"
-                            onClick={() => openWindow(activeFile.targetAppId!)}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer flex items-center gap-1.5"
-                          >
-                            <span>Open App</span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setQuickLookFile(activeFile)}
-                            className="mt-2 px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer"
-                          >
-                            {language === 'tr' ? 'Hızlı Bakış' : 'Quick Look'}
-                          </button>
-                        )}
+                        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                          {activeFile.kind === 'Folder' ? (
+                            <button
+                              type="button"
+                              onClick={() => setActiveSection(activeFile.targetSection || 'music')}
+                              className="px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer"
+                            >
+                              Open Folder
+                            </button>
+                          ) : activeFile.targetAppId ? (
+                            <button
+                              type="button"
+                              onClick={() => openWindow(activeFile.targetAppId!)}
+                              className="px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer flex items-center gap-1.5"
+                            >
+                              <span>Open App</span>
+                              <ArrowUpRight className="w-3.5 h-3.5" />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setQuickLookFileId(activeFile.id)}
+                              className="px-4 py-1.5 rounded-lg bg-[#007AFF] text-white text-xs font-medium hover:bg-blue-600 transition-colors cursor-pointer"
+                            >
+                              {language === 'tr' ? 'Hızlı Bakış' : 'Quick Look'}
+                            </button>
+                          )}
+                          {activeFile.track && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isAudioPlaying && currentTrack?.id === activeFile.track!.id) {
+                                  togglePlay();
+                                } else {
+                                  playTrack(activeFile.track!);
+                                }
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-slate-800 dark:text-white text-xs font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                            >
+                              {isAudioPlaying && currentTrack?.id === activeFile.track.id ? (
+                                <>
+                                  <Pause className="w-3 h-3 fill-current" />
+                                  <span>{language === 'tr' ? 'Durdur' : 'Pause'}</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Play className="w-3 h-3 fill-current ml-0.5" />
+                                  <span>{language === 'tr' ? 'Dinle' : 'Listen'}</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                          {activeFile.externalUrl && activeFile.externalUrlLabel && (
+                            <a
+                              href={activeFile.externalUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-slate-800 dark:text-white text-xs font-medium transition-colors inline-flex items-center"
+                            >
+                              {activeFile.externalUrlLabel}
+                            </a>
+                          )}
+                        </div>
                       </div>
                     );
                   })()
@@ -1408,7 +1437,7 @@ export const FinderApp: React.FC = () => {
       <FinderQuickLookModal
         file={quickLookFile}
         isOpen={Boolean(quickLookFile)}
-        onClose={() => setQuickLookFile(null)}
+        onClose={() => setQuickLookFileId(null)}
       />
     </div>
   );

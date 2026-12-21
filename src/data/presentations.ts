@@ -121,8 +121,8 @@ export const PRESENTATIONS: PresentationDeck[] = [
           en: 'Brand & Campaign Strategy',
         },
         subtitle: {
-          tr: 'Fikirden deneyime: ses, hareket ve dijital sahneyi tek anlatıda birleştiren lansman çerçevesi',
-          en: 'Ideas into experiences: a unified launch framework across sound, motion, and digital stages',
+          tr: 'Ses, hareket ve dijital sahneyi tek anlatıda birleştiren lansman çerçevesi',
+          en: 'A unified launch framework across sound, motion, and digital stages',
         },
         metric: 'Q4 — 2026',
         metricLabel: {
@@ -236,8 +236,8 @@ export const PRESENTATIONS: PresentationDeck[] = [
           en: 'The strongest campaign does not shout a message; it builds a tactile world people want to step inside.',
         },
         subtitle: {
-          tr: 'Hüseyin Korumtaş — Yaratıcı Yapımcı',
-          en: 'Hüseyin Korumtaş — Creative Producer',
+          tr: 'Hüseyin Korumtaş',
+          en: 'Hüseyin Korumtaş',
         },
         notes: {
           tr: 'Kapanış öncesi kısa bir nefes ve soru-cevap geçişi için güçlü manifesto cümlesi.',
@@ -418,8 +418,8 @@ export const PRESENTATIONS: PresentationDeck[] = [
           en: 'Sound design is not background decoration; it is the invisible physics that gives an interface weight and speed.',
         },
         subtitle: {
-          tr: 'Ses Yönetimi İlkeleri — Hüseyin Studio',
-          en: 'Audio Direction Principles — Hüseyin Studio',
+          tr: 'Ses Tasarımı Notları — Hüseyin Korumtaş',
+          en: 'Sound Design Notes — Hüseyin Korumtaş',
         },
         notes: {
           tr: 'Sessiz mod kullanıcıları ve prefers-reduced-motion tercihlerinin tamamen saygı gördüğünü ekle.',

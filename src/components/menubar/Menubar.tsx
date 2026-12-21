@@ -14,6 +14,7 @@ import {
   CloudSnow,
   Music2,
   LayoutGrid,
+  Globe,
 } from 'lucide-react';
 import { Clock } from './Clock';
 import { MenuDropdown, MenuItem } from './MenuDropdown';
@@ -590,7 +591,7 @@ export const Menubar: React.FC<MenubarProps> = ({ activeAppName = 'Finder' }) =>
     },
     { isDivider: true },
     {
-      label: language === 'tr' ? 'Yapımcı LinkedIn Profili' : 'Producer LinkedIn Profile',
+      label: 'Hüseyin Korumtaş — LinkedIn',
       action: () =>
         window.open(
           'https://www.linkedin.com/in/h%C3%BCseyin-korumta%C5%9F-05379128a/',
@@ -771,6 +772,76 @@ export const Menubar: React.FC<MenubarProps> = ({ activeAppName = 'Finder' }) =>
 
         {/* Right Side: Status Widgets & Control Center */}
         <div className="flex items-center space-x-1">
+          {/* macOS Input Source (TR / EN) Language Switcher — Placed prominently left of Now Playing */}
+          <div ref={languageMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !isLanguageMenuOpen;
+                toggleOverlayPopover('language');
+                if (next) {
+                  setWeatherOpen(false);
+                  setActiveMenuId(null);
+                  useNotificationStore.getState().closeCenter();
+                }
+              }}
+              title={t('language')}
+              aria-label={t('language')}
+              className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tracking-wider transition-all focus:outline-none flex items-center gap-1 cursor-pointer border ${
+                isLanguageMenuOpen
+                  ? 'bg-[#007AFF] text-white border-[#007AFF] shadow-xs'
+                  : 'bg-black/[0.05] dark:bg-white/[0.1] border-black/10 dark:border-white/15 hover:bg-black/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100'
+              }`}
+            >
+              <Globe className="w-3 h-3 shrink-0" />
+              <span className="uppercase">{language}</span>
+            </button>
+
+            {/* Input Source Popover Menu */}
+            {isLanguageMenuOpen && (
+              <div
+                style={{ zIndex: Z_INDEX.MENUBAR_POPOVER }}
+                className="absolute right-0 top-full mt-1.5 w-44 rounded-xl liquid-glass border border-white/20 dark:border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.28)] p-1 backdrop-blur-2xl"
+              >
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
+                  {t('language')}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLanguage('tr');
+                    setActivePopover(null);
+                    playClickSound();
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
+                    language === 'tr'
+                      ? 'bg-[#007AFF] text-white'
+                      : 'text-slate-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <span>{t('turkish')}</span>
+                  {language === 'tr' && <span className="font-bold">✓</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLanguage('en');
+                    setActivePopover(null);
+                    playClickSound();
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
+                    language === 'en'
+                      ? 'bg-[#007AFF] text-white'
+                      : 'text-slate-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10'
+                  }`}
+                >
+                  <span>{t('english')}</span>
+                  {language === 'en' && <span className="font-bold">✓</span>}
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Active Music Playing / Now Playing Popover Trigger */}
           <button
             type="button"
@@ -906,74 +977,6 @@ export const Menubar: React.FC<MenubarProps> = ({ activeAppName = 'Finder' }) =>
             </svg>
           </button>
 
-          {/* macOS Input Source (TR / EN) Language Switcher */}
-          <div ref={languageMenuRef} className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                const next = !isLanguageMenuOpen;
-                toggleOverlayPopover('language');
-                if (next) {
-                  setWeatherOpen(false);
-                  setActiveMenuId(null);
-                  useNotificationStore.getState().closeCenter();
-                }
-              }}
-              title={t('language')}
-              className={`px-1.5 py-0.5 rounded text-[11px] font-semibold tracking-wider transition-colors focus:outline-none flex items-center gap-1 cursor-pointer ${
-                isLanguageMenuOpen
-                  ? 'bg-black/15 dark:bg-white/20 text-black dark:text-white'
-                  : 'hover:bg-black/10 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300'
-              }`}
-            >
-              <span className="uppercase">{language}</span>
-            </button>
-
-            {/* Input Source Popover Menu */}
-            {isLanguageMenuOpen && (
-              <div
-                style={{ zIndex: Z_INDEX.MENUBAR_POPOVER }}
-                className="absolute right-0 top-full mt-1.5 w-44 rounded-xl liquid-glass border border-white/20 dark:border-white/10 shadow-[0_16px_36px_rgba(0,0,0,0.28)] p-1 backdrop-blur-2xl"
-              >
-                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-500">
-                  {t('language')}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLanguage('tr');
-                    setActivePopover(null);
-                    playClickSound();
-                  }}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
-                    language === 'tr'
-                      ? 'bg-[#007AFF] text-white'
-                      : 'text-slate-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <span>{t('turkish')}</span>
-                  {language === 'tr' && <span className="font-bold">✓</span>}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLanguage('en');
-                    setActivePopover(null);
-                    playClickSound();
-                  }}
-                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors cursor-pointer ${
-                    language === 'en'
-                      ? 'bg-[#007AFF] text-white'
-                      : 'text-slate-700 dark:text-neutral-200 hover:bg-black/5 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <span>{t('english')}</span>
-                  {language === 'en' && <span className="font-bold">✓</span>}
-                </button>
-              </div>
-            )}
-          </div>
-
           {/* Real-time Hydration-safe Clock & Notification Center Trigger */}
           <Clock
             onClick={() => {
@@ -1025,27 +1028,35 @@ export const Menubar: React.FC<MenubarProps> = ({ activeAppName = 'Finder' }) =>
             </div>
 
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              Hüseyin Korumtaş Portfolio
+              Hüseyin Korumtaş · korumtas.com
             </h2>
-            <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mb-4 italic">
-              &ldquo;Ideas into experiences.&rdquo;
+            <p className="text-xs text-slate-500 dark:text-neutral-400 font-medium mb-4">
+              {language === 'tr' ? 'Reklamcılık · Müzik · Yazılım' : 'Advertising · Music · Software'}
             </p>
 
             <div className="w-full bg-black/5 dark:bg-white/5 rounded-xl p-3 text-left text-xs flex flex-col gap-1.5 mb-4 border border-black/5 dark:border-white/5">
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-neutral-400">Producer</span>
+                <span className="text-slate-500 dark:text-neutral-400">
+                  {language === 'tr' ? 'İsim' : 'Name'}
+                </span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">Hüseyin Korumtaş</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-neutral-400">Role</span>
-                <span className="font-medium text-slate-800 dark:text-slate-200">Creative Producer</span>
+                <span className="text-slate-500 dark:text-neutral-400">
+                  {language === 'tr' ? 'Alanlar' : 'Focus'}
+                </span>
+                <span className="font-medium text-slate-800 dark:text-slate-200">
+                  {language === 'tr' ? 'Reklamcılık, müzik, yazılım' : 'Advertising, music, software'}
+                </span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 dark:text-neutral-400">Email</span>
                 <span className="font-medium text-slate-800 dark:text-slate-200">korumtashuseyin@gmail.com</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 dark:text-neutral-400">Architecture</span>
+                <span className="text-slate-500 dark:text-neutral-400">
+                  {language === 'tr' ? 'Mimari' : 'Architecture'}
+                </span>
                 <span className="font-medium text-slate-800 dark:text-slate-200">macOS Web OS • Next.js 14</span>
               </div>
             </div>

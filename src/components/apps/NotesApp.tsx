@@ -12,17 +12,17 @@ import {
   ExternalLink,
   ChevronRight,
   Code2,
-  Heart,
   Github,
 } from 'lucide-react';
 import { SKILL_CATEGORIES } from '@/data/skills';
 import { EXPERIENCE } from '@/data/experience';
+import { getPortfolioCopy, PORTFOLIO_COPY } from '@/data/portfolioCopy';
 import { useWindowStore } from '@/stores/useWindowStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/siteConfig';
 
 interface NoteItem {
-  id: 'bio' | 'experience' | 'skills' | 'philosophy';
+  id: 'bio' | 'experience' | 'skills';
   titleTr: string;
   titleEn: string;
   categoryTr: string;
@@ -37,51 +37,39 @@ interface NoteItem {
 const NOTES: NoteItem[] = [
   {
     id: 'bio',
-    titleTr: '👋 Tanıtım & Biyografi',
-    titleEn: '👋 Introduction & Bio',
+    titleTr: PORTFOLIO_COPY.tr.notesAbout.title,
+    titleEn: PORTFOLIO_COPY.en.notesAbout.title,
     categoryTr: 'Kişisel',
     categoryEn: 'Personal',
     dateTr: '2026',
     dateEn: '2026',
-    snippetTr: 'Hüseyin Korumtaş — Reklamcılık, Yazılım ve Müzik Prodüksiyonu...',
-    snippetEn: 'Hüseyin Korumtaş — Advertising, Software & Music Production...',
+    snippetTr: PORTFOLIO_COPY.tr.notesAbout.paragraphs[0],
+    snippetEn: PORTFOLIO_COPY.en.notesAbout.paragraphs[0],
     icon: <Sparkles className="w-4 h-4 text-amber-500" />,
   },
   {
     id: 'experience',
-    titleTr: '💼 Disiplinler & Deneyim',
-    titleEn: '💼 Disciplines & Experience',
-    categoryTr: 'Çalışma Alanları',
-    categoryEn: 'Practice',
+    titleTr: 'Eğitim & Çalışmalar',
+    titleEn: 'Education & Work',
+    categoryTr: 'Deneyim',
+    categoryEn: 'Experience',
     dateTr: '2026',
     dateEn: '2026',
-    snippetTr: 'Reklamcılık, etkileşimli web yazılımı ve 17 özgün ses prodüksiyonu...',
-    snippetEn: 'Advertising, interactive web software, and 17 original audio productions...',
+    snippetTr: 'Anadolu Üniversitesi, set sesi, yazılım ve 17 özgün parça...',
+    snippetEn: 'Anadolu University, location sound, software and 17 original tracks...',
     icon: <Briefcase className="w-4 h-4 text-emerald-500" />,
   },
   {
     id: 'skills',
-    titleTr: '🛠 Üretim & Teknik Yetkinlikler',
-    titleEn: '🛠 Production & Technical Stack',
+    titleTr: 'Araçlar & Yetkinlikler',
+    titleEn: 'Tools & Skills',
     categoryTr: 'Yetkinlikler',
-    categoryEn: 'Capabilities',
+    categoryEn: 'Skills',
     dateTr: '2026',
     dateEn: '2026',
-    snippetTr: 'Reklam kurgusu, Next.js/Web Audio ve Ableton/Logic ses tasarımı...',
-    snippetEn: 'Commercial direction, Next.js/Web Audio, and Ableton/Logic sound design...',
+    snippetTr: 'FL Studio, set sesi, kampanya stratejisi ve yapay zekâ araçları...',
+    snippetEn: 'FL Studio, location sound, campaign strategy and AI tools...',
     icon: <Code2 className="w-4 h-4 text-blue-500" />,
-  },
-  {
-    id: 'philosophy',
-    titleTr: '💡 Vizyon & Üretim Yaklaşımı',
-    titleEn: '💡 Vision & Production Philosophy',
-    categoryTr: 'Yaklaşım',
-    categoryEn: 'Mindset',
-    dateTr: '2026',
-    dateEn: '2026',
-    snippetTr: 'Fikirleri dokunulabilir, duyulabilir ve hatırlanır deneyimlere dönüştürmek...',
-    snippetEn: 'Turning ideas into tangible, audible, unforgettable experiences...',
-    icon: <Heart className="w-4 h-4 text-rose-500" />,
   },
 ];
 
@@ -94,6 +82,7 @@ export const NotesApp: React.FC = () => {
   const openWindow = useWindowStore((state) => state.openWindow);
   const language = useSettingsStore((state) => state.language);
   const isTr = language === 'tr';
+  const copy = getPortfolioCopy(language);
 
   const filteredNotes = NOTES.filter((n) => {
     const q = searchQuery.toLowerCase();
@@ -110,11 +99,7 @@ export const NotesApp: React.FC = () => {
     const title = isTr ? selectedNote.titleTr : selectedNote.titleEn;
     let textToCopy = `${title}\n\n`;
     if (selectedNote.id === 'bio') {
-      textToCopy += `Hüseyin Korumtaş — ${
-        isTr
-          ? 'Reklamcılık · Yazılım · Müzik & Ses Prodüksiyonu'
-          : 'Advertising · Software · Music & Sound Production'
-      }\n"Ideas into experiences."\nEmail: ${CONTACT_EMAIL}\nLinkedIn: ${SOCIAL_LINKS.linkedin}\nInstagram: ${SOCIAL_LINKS.instagram}\nGitHub: ${SOCIAL_LINKS.github}`;
+      textToCopy += `${copy.brand}\n\n${copy.notesAbout.paragraphs.join('\n\n')}\n\nEmail: ${CONTACT_EMAIL}\nLinkedIn: ${SOCIAL_LINKS.linkedin}\nInstagram: ${SOCIAL_LINKS.instagram}\nGitHub: ${SOCIAL_LINKS.github}`;
     } else if (selectedNote.id === 'experience') {
       textToCopy += EXPERIENCE.map(
         (exp) =>
@@ -122,14 +107,10 @@ export const NotesApp: React.FC = () => {
             isTr ? exp.periodTr : exp.period
           })\n${isTr ? exp.descriptionTr : exp.description}`
       ).join('\n\n');
-    } else if (selectedNote.id === 'skills') {
+    } else {
       textToCopy += SKILL_CATEGORIES.map(
         (c) => `${c.name}:\n` + c.skills.map((s) => `  - ${s.name} (${s.level}%)`).join('\n')
       ).join('\n\n');
-    } else {
-      textToCopy += isTr
-        ? 'Fikirleri deneyimlere dönüştürmek: reklam anlatımı, yazılım mühendisliği ve özgün ses tasarımının birleşimi.'
-        : 'Ideas into experiences: uniting commercial storytelling, interactive engineering, and original sound design.';
     }
     navigator.clipboard.writeText(textToCopy).catch(() => {});
     setCopied(true);
@@ -196,7 +177,7 @@ export const NotesApp: React.FC = () => {
 
         {/* Footer Note Count */}
         <div className="p-3 border-t border-black/5 dark:border-white/5 text-[11px] text-center text-slate-400 dark:text-neutral-500">
-          {isTr ? `${NOTES.length} Not • Hüseyin Korumtaş Studio` : `${NOTES.length} Notes • Hüseyin Korumtaş Studio`}
+          {isTr ? `${NOTES.length} Not · korumtas.com` : `${NOTES.length} Notes · korumtas.com`}
         </div>
       </div>
 
@@ -245,89 +226,46 @@ export const NotesApp: React.FC = () => {
 
         {/* Note Body Area */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 custom-scrollbar">
-          {/* Note 1: Introduction & Bio */}
+          {/* Note 1: About Me */}
           {selectedNote.id === 'bio' && (
             <div className="max-w-2xl mx-auto flex flex-col gap-6">
               <div>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 uppercase tracking-wider">
-                  {isTr ? 'Reklam · Yazılım · Müzik Prodüksiyonu' : 'Advertising · Software · Music Production'}
+                  {copy.shortDisciplines}
                 </span>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
-                  Hüseyin Korumtaş
+                  {copy.notesAbout.title}
                 </h1>
-                <p className="text-sm font-medium text-amber-600 dark:text-amber-400 mt-1 italic">
-                  &ldquo;Ideas into experiences.&rdquo;
+                <p className="text-xs font-medium text-slate-500 dark:text-neutral-400 mt-1">
+                  {copy.brand}
                 </p>
               </div>
 
-              {/* Bio Highlights Card */}
+              {/* Approved About Me Narrative */}
+              <div className="prose dark:prose-invert text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-neutral-300 flex flex-col gap-4">
+                {copy.notesAbout.paragraphs.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+
+              {/* Grounded Quick Snapshot */}
               <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 flex flex-col gap-2.5">
-                <div className="text-xs font-semibold uppercase tracking-wider text-slate-400 dark:text-neutral-400">
-                  {isTr ? 'Hızlı Özet' : 'Quick Snapshot'}
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                   <div>
-                    <span className="text-slate-400 block text-[11px]">{isTr ? 'Alanlar' : 'Disciplines'}</span>
+                    <span className="text-slate-400 block text-[11px]">
+                      {copy.notesAbout.educationLabel}
+                    </span>
                     <strong className="text-slate-800 dark:text-white">
-                      {isTr ? 'Reklam · Yazılım · Ses' : 'Ads · Software · Audio'}
+                      {copy.notesAbout.educationValue}
                     </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">{isTr ? 'Motto' : 'Motto'}</span>
-                    <strong className="text-slate-800 dark:text-white">Ideas into experiences</strong>
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[11px]">Email</span>
-                    <strong className="text-slate-800 dark:text-white truncate block">{CONTACT_EMAIL}</strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">{isTr ? 'Öne Çıkan' : 'Featured'}</span>
-                    <strong className="text-slate-800 dark:text-white">
-                      {isTr ? 'Casper Excalibur & 17 Parça' : 'Casper Excalibur & 17 Tracks'}
+                    <strong className="text-slate-800 dark:text-white truncate block">
+                      {CONTACT_EMAIL}
                     </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">{isTr ? 'Durum' : 'Status'}</span>
-                    <strong className="text-emerald-500">
-                      {isTr ? 'Yeni İş Birliklerine Açık' : 'Available for Collaborations'}
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block text-[11px]">{isTr ? 'Kanallar' : 'Channels'}</span>
-                    <strong className="text-amber-500">LinkedIn • Instagram • GitHub</strong>
                   </div>
                 </div>
-              </div>
-
-              {/* Detailed Narrative */}
-              <div className="prose dark:prose-invert text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-neutral-300 flex flex-col gap-4">
-                {isTr ? (
-                  <>
-                    <p>
-                      Reklamcılık, yazılım ve müzik prodüksiyonu kesişiminde çalışan çok disiplinli bir üreticiyim.
-                      Markalar için akılda kalıcı kampanya müzikleri ve işitsel kimlikler besteliyor, aynı zamanda bu
-                      deneyimleri tarayıcıda yaşatan etkileşimli web uygulamaları geliştiriyorum.
-                    </p>
-                    <p>
-                      Casper Excalibur için ürettiğim ticari jingle çalışmasından Studio içinde dinlenebilen 17 özgün
-                      elektronik parçaya ve şu an gezindiğin <strong>korumtas.com</strong> macOS Web OS arayüzüne
-                      kadar her projede fikri tek bir bütün deneyim olarak kurguluyorum.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p>
-                      I work at the intersection of advertising, software engineering, and music production. I craft
-                      memorable commercial jingles and sonic brand identities while also building interactive web
-                      products that bring those creative worlds to life in the browser.
-                    </p>
-                    <p>
-                      From the commercial jingle produced for Casper Excalibur and 17 original electronic tracks inside
-                      Studio to this interactive <strong>korumtas.com</strong> macOS Web OS, every project turns an
-                      abstract idea into a direct, memorable experience.
-                    </p>
-                  </>
-                )}
               </div>
 
               {/* Call to Actions & Direct Links */}
@@ -337,7 +275,7 @@ export const NotesApp: React.FC = () => {
                   onClick={() => openWindow('messages')}
                   className="px-4 py-2 rounded-lg bg-[#007AFF] hover:bg-[#007AFF]/90 text-white font-medium text-xs flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
                 >
-                  <span>{isTr ? 'Doğrudan Mesaj Gönder' : 'Direct Message'}</span>
+                  <span>{copy.messagesContact.cta}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
                 <a
@@ -371,20 +309,18 @@ export const NotesApp: React.FC = () => {
             </div>
           )}
 
-          {/* Note 2: Real 3-Discipline Practice & Experience */}
+          {/* Note 2: Education & Experience */}
           {selectedNote.id === 'experience' && (
             <div className="max-w-3xl mx-auto flex flex-col gap-6">
               <div>
                 <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase tracking-wider">
-                  {isTr ? 'Üç Ana Disiplin' : 'Three Core Disciplines'}
+                  {isTr ? 'Eğitim & Çalışmalar' : 'Education & Work'}
                 </span>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
-                  {isTr ? 'Hüseyin Korumtaş Studio — Çalışma Alanları' : 'Hüseyin Korumtaş Studio — Practice Areas'}
+                  {copy.brand}
                 </h1>
                 <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                  {isTr
-                    ? 'Reklamcılık, yazılım geliştirme ve müzik/ses prodüksiyonu odağında doğrulanmış üretimler.'
-                    : 'Verified work spanning commercial advertising, interactive web engineering, and music/sound production.'}
+                  {copy.desktopReadme.body}
                 </p>
               </div>
 
@@ -510,82 +446,6 @@ export const NotesApp: React.FC = () => {
             </div>
           )}
 
-          {/* Note 4: Creative Production Philosophy */}
-          {selectedNote.id === 'philosophy' && (
-            <div className="max-w-2xl mx-auto flex flex-col gap-6">
-              <div>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/20 uppercase tracking-wider">
-                  {isTr ? 'Yaklaşım & Vizyon' : 'Mindset & Vision'}
-                </span>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white mt-2">
-                  Ideas into Experiences
-                </h1>
-                <p className="text-xs text-slate-500 dark:text-neutral-400 mt-1">
-                  {isTr
-                    ? 'Reklam, yazılım ve müziği aynı çatı altında birleştiren temel üretim ilkeleri.'
-                    : 'Core principles guiding how I unite advertising, code, and music into cohesive experiences.'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 flex flex-col gap-2">
-                  <div className="text-rose-500 font-bold text-base">
-                    {isTr ? '01. Önce Duygu' : '01. Emotion First'}
-                  </div>
-                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white">
-                    {isTr ? 'Anı mekanikten önce gelir' : 'Memories beat mechanics'}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed">
-                    {isTr
-                      ? 'İyi bir reklam jingle’ı, parça veya arayüz önce hissedilir, sonra anlaşılır. Ses dokusu, görsel ritim ve etkileşim tek bir duyguya hizmet eder.'
-                      : 'Great experiences are felt before they are analyzed. Sonic texture, visual rhythm, and interaction serve one unified emotional impression.'}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 flex flex-col gap-2">
-                  <div className="text-blue-500 font-bold text-base">
-                    {isTr ? '02. Fikirden Ürüne' : '02. Ideas Into Experiences'}
-                  </div>
-                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white">
-                    {isTr ? 'Uygulama köprüdür' : 'Execution is the bridge'}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed">
-                    {isTr
-                      ? 'Sunumda kalan fikir sadece bir niyettir. Gerçek üretim, soyut bir kavramı insanların tıklayıp dinleyebileceği somut bir deneyime çevirmektir.'
-                      : 'An idea in a slide deck is just a wish. True craft pulls an abstract concept into a real product people can touch, click, and hear.'}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 flex flex-col gap-2">
-                  <div className="text-emerald-500 font-bold text-base">
-                    {isTr ? '03. İşitsel & Mekânsal Derinlik' : '03. Sonic & Spatial Depth'}
-                  </div>
-                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white">
-                    {isTr ? 'Görünmeyen katman' : 'The invisible layer'}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed">
-                    {isTr
-                      ? 'Ses, zamanlama ve mikro geri bildirim sıradan bir dijital işi akılda kalıcı kılar. Ses tasarımını sonradan eklenen bir süs değil, ana hikâye katmanı olarak görürüm.'
-                      : 'Sound, timing, and tactile feedback transform ordinary media into unforgettable moments. Audio and motion are primary storytelling layers.'}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/50 border border-black/5 dark:border-white/5 flex flex-col gap-2">
-                  <div className="text-amber-500 font-bold text-base">
-                    {isTr ? '04. Oyunsu Özgünlük' : '04. Joyful Craft'}
-                  </div>
-                  <h3 className="font-semibold text-xs text-slate-900 dark:text-white">
-                    {isTr ? 'Merak yeni formatlar doğurur' : 'Playfulness breeds originality'}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-neutral-300 leading-relaxed">
-                    {isTr
-                      ? 'Alışılagelmiş şablonlar yerine merakla denemek, hem markalar hem dijital ürünler için farklılaşan işler üretmenin en güçlü yoludur.'
-                      : 'Curiosity and willingness to test unconventional formats consistently unlock work that stands apart.'}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>

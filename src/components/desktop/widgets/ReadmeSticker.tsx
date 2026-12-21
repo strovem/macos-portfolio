@@ -4,6 +4,7 @@ import React from 'react';
 import { DesktopCardItem } from '@/types/os';
 import { FileText, ArrowUpRight } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useWindowStore } from '@/stores/useWindowStore';
 
 interface ReadmeStickerProps {
   item: DesktopCardItem;
@@ -12,14 +13,11 @@ interface ReadmeStickerProps {
 
 export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
   const { t } = useTranslation();
-  const lines = [
-    t('readmeLine1'),
-    t('readmeLine2'),
-    t('readmeLine3'),
-  ];
+  const openWindow = useWindowStore((state) => state.openWindow);
+  const openFinderToSection = useWindowStore((state) => state.openFinderToSection);
 
   return (
-    <div className="relative w-full max-w-[310px] sm:w-64 p-4 rounded-sm font-mono text-neutral-800 bg-[#FEF08A] dark:bg-[#FDE047] border border-yellow-300/80 shadow-xl select-none transition-shadow hover:shadow-2xl">
+    <div className="relative w-full max-w-[310px] sm:w-[272px] p-4 rounded-sm font-mono text-neutral-800 bg-[#FEF08A] dark:bg-[#FDE047] border border-yellow-300/80 shadow-xl select-none transition-shadow hover:shadow-2xl">
       {/* Scotch Tape / Pin at top center */}
       <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-14 h-5 bg-white/60 dark:bg-white/40 backdrop-blur-sm border border-white/50 shadow-sm rotate-[-1deg] rounded-[1px] pointer-events-none" />
 
@@ -36,51 +34,74 @@ export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
         </span>
       </div>
 
-      {/* Greeting / Subtitle */}
-      <div className="text-xs font-semibold text-neutral-900 mb-1">
+      {/* Greeting / Heading */}
+      <div className="text-xs font-bold text-neutral-900 mb-1.5 leading-snug">
         {t('readmeSubtitle')}
       </div>
 
       {/* Main Content */}
-      <p className="text-[11px] leading-relaxed text-neutral-700 mb-3">
+      <p className="text-[11px] leading-relaxed text-neutral-800 mb-3">
         {t('readmeContent')}
       </p>
 
-      {/* Quick bullet points */}
-      <div className="space-y-1 mb-3 text-[10px] text-neutral-800 font-medium">
-        {lines.map((line: string, idx: number) => (
-          <div key={idx} className="flex items-center gap-1.5">
-            <span>{line}</span>
+      {/* Bottom Row: Primary CTA, secondary links & sonic emblem */}
+      <div className="pt-2.5 border-t border-neutral-800/15 flex flex-col gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              openFinderToSection('documents');
+            }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded-full bg-neutral-900 text-yellow-200 hover:bg-neutral-800 active:scale-95 transition-all shadow-sm cursor-pointer"
+          >
+            <span>{t('readmeProjectsCta')}</span>
+            <ArrowUpRight className="w-2.5 h-2.5" />
+          </button>
+
+          {/* Sonic Wave Emblem */}
+          <div
+            className="flex items-end gap-[2px] h-4 opacity-70 shrink-0"
+            aria-hidden="true"
+            title="Hüseyin Korumtaş · korumtas.com"
+          >
+            <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
+            <span className="w-[2px] h-3 rounded-full bg-neutral-800" />
+            <span className="w-[2px] h-4 rounded-full bg-neutral-800" />
+            <span className="w-[2px] h-2.5 rounded-full bg-neutral-800" />
+            <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
           </div>
-        ))}
-      </div>
+        </div>
 
-      {/* Bottom Row: Action pill & Sonic emblem */}
-      <div className="flex items-center justify-between pt-2 border-t border-neutral-800/15">
-        <button
-          type="button"
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenApp?.();
-          }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded-full bg-neutral-900 text-yellow-200 hover:bg-neutral-800 active:scale-95 transition-all shadow-sm cursor-pointer"
-        >
-          <span>{t('readmeCta')}</span>
-          <ArrowUpRight className="w-2.5 h-2.5" />
-        </button>
-
-        {/* Producer Sonic Wave Emblem */}
-        <div
-          className="flex items-end gap-[2px] h-4 opacity-70"
-          aria-hidden="true"
-          title="Hüseyin Korumtaş Studio"
-        >
-          <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
-          <span className="w-[2px] h-3 rounded-full bg-neutral-800" />
-          <span className="w-[2px] h-4 rounded-full bg-neutral-800" />
-          <span className="w-[2px] h-2.5 rounded-full bg-neutral-800" />
-          <span className="w-[2px] h-1.5 rounded-full bg-neutral-800" />
+        <div className="flex items-center flex-wrap gap-x-2 gap-y-1 text-[10px] font-semibold text-neutral-800">
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              openFinderToSection('music');
+            }}
+            className="hover:underline underline-offset-2 cursor-pointer"
+          >
+            {t('readmeMusicCta')}
+          </button>
+          <span className="text-neutral-600" aria-hidden="true">·</span>
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (onOpenApp) {
+                onOpenApp();
+              } else {
+                openWindow('notes');
+              }
+            }}
+            className="hover:underline underline-offset-2 cursor-pointer"
+          >
+            {t('readmeAboutCta')}
+          </button>
         </div>
       </div>
     </div>

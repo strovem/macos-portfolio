@@ -23,6 +23,7 @@ import { useWindowStore } from '@/stores/useWindowStore';
 import { useOverlayStore } from '@/stores/useOverlayStore';
 import { useTranslation } from '@/hooks/useTranslation';
 import { getFrequencyBars } from '@/lib/audioAnalyser';
+import { splitTextWithItalicTerms } from '@/data/portfolioCopy';
 import { playQuickLookSound, playWindowCloseSound } from '@/utils/soundEffects';
 import { Z_INDEX } from '@/constants/zIndex';
 
@@ -63,7 +64,9 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
 
   const barRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const isAudioPrimary = Boolean(file?.track && (!file.isMarkdown && !file.name.endsWith('.pdf')));
+  const isAudioPrimary = Boolean(
+    file?.track && !file.isMarkdown && !file.name.endsWith('.pdf') && !file.subtitle
+  );
   const isCurrentFilePlaying = Boolean(
     isPlaying && currentTrack && file?.track && currentTrack.id === file.track.id
   );
@@ -406,14 +409,19 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
                             key={tag}
                             className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/5 text-[9px] text-slate-500 dark:text-neutral-400 font-mono"
                           >
-                            #{tag}
+                            {tag}
                           </span>
                         ))}
                       </div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white truncate">
+                      <div className="text-sm font-bold text-slate-900 dark:text-white">
                         {file.name}
                       </div>
-                      <div className="text-[11px] text-slate-500 dark:text-neutral-400">
+                      {file.subtitle && (
+                        <div className="text-xs italic text-slate-600 dark:text-neutral-300 mt-0.5">
+                          {file.subtitle}
+                        </div>
+                      )}
+                      <div className="text-[11px] text-slate-500 dark:text-neutral-400 mt-0.5">
                         {file.kind} • {file.dateModified}
                       </div>
                     </div>
@@ -447,7 +455,7 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
                         ) : (
                           <>
                             <Play className="w-3 h-3 fill-white ml-0.5" />
-                            <span>{language === 'tr' ? 'Stem Dinle' : 'Play Stem'}</span>
+                            <span>{language === 'tr' ? 'Parçayı Dinle' : 'Play Track'}</span>
                           </>
                         )}
                       </button>
@@ -455,11 +463,33 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
                   )}
 
                   <div className="p-4 rounded-xl bg-neutral-100/70 dark:bg-neutral-800/60 border border-black/5 dark:border-white/5 font-sans text-xs text-slate-700 dark:text-neutral-300 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto">
-                    {file.content ||
-                      (language === 'tr'
-                        ? `${file.name} için üretim belgesi ve proje detayları.`
-                        : `Document details and production blueprint for ${file.name}. Prepared by Hüseyin Korumtaş.`)}
+                    {file.content
+                      ? splitTextWithItalicTerms(file.content, file.italicTerms).map((segment, idx) =>
+                          segment.italic ? (
+                            <em key={idx} className="italic">
+                              {segment.text}
+                            </em>
+                          ) : (
+                            <React.Fragment key={idx}>{segment.text}</React.Fragment>
+                          )
+                        )
+                      : language === 'tr'
+                      ? `${file.name} için proje detayları.`
+                      : `Project details for ${file.name}.`}
                   </div>
+
+                  {file.externalUrl && file.externalUrlLabel && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <a
+                        href={file.externalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 text-xs font-semibold transition-opacity shadow-xs"
+                      >
+                        <span>{file.externalUrlLabel}</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               ) : (
                 /* Mode C: Generic Application / File Preview */

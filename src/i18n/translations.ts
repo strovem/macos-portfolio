@@ -1,4 +1,9 @@
+import { PORTFOLIO_COPY } from '@/data/portfolioCopy';
+import { ORIGINAL_TRACKS } from '@/data/music';
+
 export type Language = 'tr' | 'en';
+
+const TRACK_COUNT = ORIGINAL_TRACKS.length;
 
 export const TRANSLATIONS = {
   tr: {
@@ -78,8 +83,8 @@ export const TRANSLATIONS = {
     clearAll: 'Tümünü Temizle',
     noNotifications: 'Yeni bildirim yok',
     today: 'Bugün',
-    welcomeTitle: 'Hüseyin Korumtaş OS',
-    welcomeMessage: 'Hoş Geldin — ⌘K ile Spotlight\'ı açabilir veya Studio\'da 1-6 tuşlarıyla Beat Pad deneyebilirsin.',
+    welcomeTitle: PORTFOLIO_COPY.tr.brand,
+    welcomeMessage: 'Hoş geldin — ⌘K ile Spotlight’ı açabilir, projelere göz atabilir veya Studio’da Q-R ve A-F tuşlarıyla Beat Pad deneyebilirsin.',
     linkCopiedTitle: 'Bağlantı Kopyalandı 🔗',
     linkCopiedMessage: 'için doğrudan paylaşım linki panoya kopyalandı.',
     wallpaperChangedTitle: 'Duvar Kağıdı Değiştirildi',
@@ -94,28 +99,26 @@ export const TRANSLATIONS = {
     // Lock Screen
     wakeHint: 'Uyanmak için tıklayın veya bir tuşa basın',
     unlockHint: 'Giriş yapmak için tıklayın veya Enter\'a basın',
-    producerRole: 'Yaratıcı Yapımcı & Ses Yönetmeni',
+    producerRole: PORTFOLIO_COPY.tr.shortDisciplines,
 
     // Desktop Cards
     readmeTag: 'SABİTLENDİ',
     readmeTitle: 'README.md',
-    readmeSubtitle: 'Hüseyin Korumtaş 👋',
-    readmeContent: 'Yaratıcı Yapımcı — Fikirleri deneyimlere dönüştürme. Çok disiplinli prodüksiyonlar, mekânsal etkileşimler, özgün ses tasarımı ve unutulmaz yaratıcı projeler.',
-    readmeLine1: '💡 Fikirleri deneyime dönüştürme',
-    readmeLine2: '🎬 Yaratıcı Yapımcılık & Yönetim',
-    readmeLine3: '🎵 Ses, Dokunsal Medya & Web Alanları',
-    readmeCta: 'Notları Aç ↗',
+    readmeSubtitle: PORTFOLIO_COPY.tr.desktopReadme.heading,
+    readmeContent: PORTFOLIO_COPY.tr.desktopReadme.body,
+    readmeProjectsCta: PORTFOLIO_COPY.tr.desktopReadme.projectsAction,
+    readmeMusicCta: PORTFOLIO_COPY.tr.desktopReadme.musicAction,
+    readmeAboutCta: PORTFOLIO_COPY.tr.desktopReadme.aboutAction,
 
     messageSender: 'Hüseyin Korumtaş',
-    messageHandle: 'Yaratıcı Yapımcı & Ses Lideri',
+    messageHandle: PORTFOLIO_COPY.tr.shortDisciplines,
     messageTime: 'Az önce',
-    messageBubble1: 'Selam! Yaratıcı alanıma hoş geldin. 👋 Müzik prodüksiyonu, reklam jingle\'ları veya yeni yaratıcı projeler için doğrudan mesaj gönderebilirsin.',
-    messageBubble2: 'Tüm mesajlar anında korumtashuseyin@gmail.com gelen kutuma iletilir!',
-    messageDelivered: 'İletildi',
-    messageCta: 'Mesajlarda Yanıtla ↗',
+    messageBubble1: PORTFOLIO_COPY.tr.messagesContact.body,
+    messageDelivered: PORTFOLIO_COPY.tr.messagesContact.email,
+    messageCta: PORTFOLIO_COPY.tr.messagesContact.cta,
 
-    folderMusicTitle: 'Müziklerim',
-    folderMusicSubtitle: '17 parça • Finder\'da Aç',
+    folderMusicTitle: PORTFOLIO_COPY.tr.music.title,
+    folderMusicSubtitle: `${TRACK_COUNT} parça · ${PORTFOLIO_COPY.tr.music.cta}`,
 
     calendarTitle: 'Nümeroloji & Astroloji',
     calendarTab: 'Takvim',
@@ -238,8 +241,8 @@ export const TRANSLATIONS = {
     clearAll: 'Clear All',
     noNotifications: 'No new notifications',
     today: 'Today',
-    welcomeTitle: 'Hüseyin Korumtaş OS',
-    welcomeMessage: 'Welcome — Press ⌘K for Spotlight or try the Beat Pad in Studio with keys 1-6.',
+    welcomeTitle: PORTFOLIO_COPY.en.brand,
+    welcomeMessage: 'Welcome — Press ⌘K for Spotlight, browse projects, or try the Beat Pad in Studio with keys Q-R and A-F.',
     linkCopiedTitle: 'Link Copied 🔗',
     linkCopiedMessage: 'direct share link copied to clipboard.',
     wallpaperChangedTitle: 'Wallpaper Changed',
@@ -254,28 +257,26 @@ export const TRANSLATIONS = {
     // Lock Screen
     wakeHint: 'Click or press any key to wake',
     unlockHint: 'Click or press Enter to unlock',
-    producerRole: 'Creative Producer & Audio Director',
+    producerRole: PORTFOLIO_COPY.en.shortDisciplines,
 
     // Desktop Cards
     readmeTag: 'PINNED',
     readmeTitle: 'README.md',
-    readmeSubtitle: 'Hüseyin Korumtaş 👋',
-    readmeContent: 'Creative Producer — Ideas into experiences. Crafting multidisciplinary productions, spatial interactions, original audio, and memorable creative projects.',
-    readmeLine1: '💡 Ideas into experiences',
-    readmeLine2: '🎬 Creative Production & Direction',
-    readmeLine3: '🎵 Sound, Tactile Media & Web Spaces',
-    readmeCta: 'Open Notes ↗',
+    readmeSubtitle: PORTFOLIO_COPY.en.desktopReadme.heading,
+    readmeContent: PORTFOLIO_COPY.en.desktopReadme.body,
+    readmeProjectsCta: PORTFOLIO_COPY.en.desktopReadme.projectsAction,
+    readmeMusicCta: PORTFOLIO_COPY.en.desktopReadme.musicAction,
+    readmeAboutCta: PORTFOLIO_COPY.en.desktopReadme.aboutAction,
 
     messageSender: 'Hüseyin Korumtaş',
-    messageHandle: 'Creative Producer & Audio Lead',
+    messageHandle: PORTFOLIO_COPY.en.shortDisciplines,
     messageTime: 'Just now',
-    messageBubble1: 'Hey there! Welcome to my creative space. 👋 Feel free to send a direct message for music production, commercial jingles, or new creative projects.',
-    messageBubble2: 'All messages are instantly delivered directly to my inbox at korumtashuseyin@gmail.com!',
-    messageDelivered: 'Delivered',
-    messageCta: 'Reply in Messages ↗',
+    messageBubble1: PORTFOLIO_COPY.en.messagesContact.body,
+    messageDelivered: PORTFOLIO_COPY.en.messagesContact.email,
+    messageCta: PORTFOLIO_COPY.en.messagesContact.cta,
 
-    folderMusicTitle: 'My Music',
-    folderMusicSubtitle: '17 tracks • Open in Finder',
+    folderMusicTitle: PORTFOLIO_COPY.en.music.title,
+    folderMusicSubtitle: `${TRACK_COUNT} tracks · ${PORTFOLIO_COPY.en.music.cta}`,
 
     calendarTitle: 'Numerology & Astrology',
     calendarTab: 'Calendar',
