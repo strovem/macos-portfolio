@@ -69,7 +69,6 @@ export const SpotlightModal: React.FC = () => {
   const openWindow = useWindowStore((s) => s.openWindow);
   const minimizeAllWindows = useWindowStore((s) => s.minimizeAllWindows);
   const resetWindows = useWindowStore((s) => s.resetWindows);
-  const openFinderToSection = useWindowStore((s) => s.openFinderToSection);
   const openPresentation = useWindowStore((s) => s.openPresentation);
   const isDarkMode = useSettingsStore((s) => s.isDarkMode);
   const toggleDarkMode = useSettingsStore((s) => s.toggleDarkMode);
@@ -192,7 +191,7 @@ export const SpotlightModal: React.FC = () => {
         subtitle: `${role} • ${proj.tags.join(', ')}`,
         category: language === 'tr' ? 'Projeler' : 'Projects',
         icon: <Sparkles className="w-4 h-4 text-amber-500" />,
-        action: () => openFinderToSection('documents'),
+        action: () => openWindow('safari'),
         keywords: [
           proj.title,
           proj.titleTr || '',
@@ -356,7 +355,6 @@ export const SpotlightModal: React.FC = () => {
     t,
     language,
     openWindow,
-    openFinderToSection,
     openPresentation,
     playTrack,
     isDarkMode,

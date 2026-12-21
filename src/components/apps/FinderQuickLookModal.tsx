@@ -141,7 +141,9 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
   const handleOpenTargetApp = () => {
     onClose();
     if (!file) return;
-    if (file.track) {
+    if (file.targetAppId === 'safari') {
+      openWindow('safari');
+    } else if (file.track) {
       if (!currentTrack || currentTrack.id !== file.track.id) {
         playTrack(file.track);
       }
@@ -520,7 +522,11 @@ export function FinderQuickLookModal({ file, isOpen, onClose }: FinderQuickLookM
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#007AFF] hover:bg-blue-600 text-white font-medium text-xs shadow-sm transition-colors active:scale-95"
                 >
                   <span>
-                    {file.track
+                    {file.targetAppId === 'safari'
+                      ? language === 'tr'
+                        ? "Safari'de Aç"
+                        : 'Open in Safari'
+                      : file.track
                       ? language === 'tr'
                         ? "Studio DAW'da Aç"
                         : 'Open in Studio DAW'

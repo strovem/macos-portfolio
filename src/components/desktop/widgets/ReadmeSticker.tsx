@@ -56,7 +56,7 @@ export function ReadmeSticker({ item, onOpenApp }: ReadmeStickerProps) {
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
-              openFinderToSection('documents');
+              openWindow('safari');
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-semibold rounded-full bg-neutral-900 text-yellow-200 hover:bg-neutral-800 active:scale-95 transition-all shadow-sm cursor-pointer"
           >

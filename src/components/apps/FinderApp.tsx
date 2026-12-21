@@ -102,6 +102,7 @@ function getLocalizedFinderFiles(language: 'tr' | 'en') {
         track: linkedTrack,
         externalUrl: project.externalUrl,
         externalUrlLabel: project.externalUrlLabel,
+        targetAppId: 'safari' as AppId,
       };
     }),
     {
@@ -119,6 +120,7 @@ function getLocalizedFinderFiles(language: 'tr' | 'en') {
         ? 'Casper Excalibur performans serisi için bestelenen ticari reklam jingle’ı, akılda kalıcı işitsel logo ve post-prodüksiyon miksi.'
         : 'Commercial jingle, mnemonic sonic logo, and post-production mix crafted for the Casper Excalibur campaign.',
       track: EXCALIBUR_TRACK,
+      targetAppId: 'safari',
     },
     {
       id: 'korumtas-web-os',
@@ -362,6 +364,10 @@ export const FinderApp: React.FC = () => {
   const handleOpenFile = (file: FinderFileItem) => {
     if (file.kind === 'Folder' || file.targetSection) {
       selectSection(file.targetSection || 'music');
+      return;
+    }
+    if (file.targetAppId === 'safari') {
+      openWindow('safari');
       return;
     }
     if (file.targetAppId && !file.content) {
@@ -754,10 +760,15 @@ export const FinderApp: React.FC = () => {
                     <span>{language === 'tr' ? 'Masaüstü' : 'Desktop'}</span>
                   </button>
 
-                  {/* Documents / Selected projects */}
+                  {/* Documents / Selected projects -> opens Safari showcase */}
                   <button
                     type="button"
-                    onClick={() => selectSection('documents', 'ugur')}
+                    onClick={() => {
+                      if (windowContext?.isMobile) {
+                        setIsSidebarOpen(false);
+                      }
+                      openWindow('safari');
+                    }}
                     className={`flex items-center gap-2 w-full px-2 py-1 rounded-md text-xs transition-colors ${
                       activeSection === 'documents'
                         ? 'bg-[#E2E8F0] dark:bg-[#007AFF]/20 text-[#0066CC] dark:text-[#38BDF8] font-medium'
